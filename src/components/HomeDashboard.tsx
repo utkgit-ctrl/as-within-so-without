@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
   Flower2,
 } from "lucide-react";
+import { supabase } from "../lib/supabase";
 import "./HomeDashboard.css";
 
 type Props = {
@@ -45,7 +46,19 @@ function getTodayKey() {
   const y = today.getFullYear();
   const m = String(today.getMonth() + 1).padStart(2, "0");
   const d = String(today.getDate()).padStart(2, "0");
+
   return `${y}-${m}-${d}`;
+}
+
+function getLocalEntry(key: string, todayKey: string) {
+  try {
+    const saved = localStorage.getItem(key);
+    const parsed = saved ? JSON.parse(saved) : null;
+
+    return parsed?.date === todayKey ? parsed : null;
+  } catch {
+    return null;
+  }
 }
 
 export default function HomeDashboard({ onNavigate }: Props) {
@@ -57,44 +70,247 @@ export default function HomeDashboard({ onNavigate }: Props) {
     const day = Math.floor(
       (today.getTime() - start.getTime()) / 86400000
     );
+
     return affirmations[day % affirmations.length];
   }, []);
 
-  const [selectedMood, setSelectedMood] = useState(() => {
-    try {
-      const saved = localStorage.getItem(MOOD_KEY);
-      const parsed = saved ? JSON.parse(saved) : null;
-      return parsed?.date === todayKey ? parsed.mood : "";
-    } catch {
-      return "";
-    }
-  });
-
-  const [journal, setJournal] = useState(() => {
-    try {
-      const saved = localStorage.getItem(JOURNAL_KEY);
-      const parsed = saved ? JSON.parse(saved) : null;
-      return parsed?.date === todayKey ? parsed.text : "";
-    } catch {
-      return "";
-    }
-  });
-
+  const [selectedMood, setSelectedMood] = useState("");
+  const [journal, setJournal] = useState("");
   const [journalSaved, setJournalSaved] = useState(false);
+  const [loadingEntries, setLoadingEntries] = useState(true);
+  const [moodSaving, setMoodSaving] = useState(false);
+  const [journalSaving, setJournalSaving] = useState(false);
+  const [syncMessage, setSyncMessage] = useState("");
 
+  // Load today's entries from Supabase.
+  // If an entry exists only in localStorage, migrate it to Supabase.
   useEffect(() => {
-    localStorage.setItem(
-      MOOD_KEY,
-      JSON.stringify({ date: todayKey, mood: selectedMood })
-    );
-  }, [selectedMood, todayKey]);
+    let active = true;
 
-  const saveJournal = () => {
-    localStorage.setItem(
-      JOURNAL_KEY,
-      JSON.stringify({ date: todayKey, text: journal })
-    );
-    setJournalSaved(true);
+    async function loadEntries() {
+      setLoadingEntries(true);
+      setSyncMessage("");
+
+      try {
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+
+        if (userError) throw userError;
+        if (!user) throw new Error("Please log in again.");
+
+        const [moodResult, journalResult] = await Promise.all([
+          supabase
+            .from("mood_entries")
+            .select("id, mood")
+            .eq("user_id", user.id)
+            .eq("mood_date", todayKey)
+            .limit(1)
+            .maybeSingle(),
+
+          supabase
+            .from("journal_entries")
+            .select("id, content")
+            .eq("user_id", user.id)
+            .eq("entry_date", todayKey)
+            .limit(1)
+            .maybeSingle(),
+        ]);
+
+        if (moodResult.error) throw moodResult.error;
+        if (journalResult.error) throw journalResult.error;
+
+        let mood = moodResult.data?.mood || "";
+        let journalText = journalResult.data?.content || "";
+
+        // Migrate today's old mood from localStorage if needed.
+        if (!moodResult.data) {
+          const localMood = getLocalEntry(MOOD_KEY, todayKey);
+
+          if (localMood?.mood) {
+            const { error } = await supabase
+              .from("mood_entries")
+              .insert({
+                user_id: user.id,
+                mood: localMood.mood,
+                mood_date: todayKey,
+              });
+
+            if (error) throw error;
+
+            mood = localMood.mood;
+          }
+        }
+
+        // Migrate today's old journal entry if needed.
+        if (!journalResult.data) {
+          const localJournal = getLocalEntry(JOURNAL_KEY, todayKey);
+
+          if (localJournal?.text) {
+            const { error } = await supabase
+              .from("journal_entries")
+              .insert({
+                user_id: user.id,
+                title: "Daily Journal",
+                content: localJournal.text,
+                entry_date: todayKey,
+              });
+
+            if (error) throw error;
+
+            journalText = localJournal.text;
+          }
+        }
+
+        if (active) {
+          setSelectedMood(mood);
+          setJournal(journalText);
+          setJournalSaved(Boolean(journalText));
+          setSyncMessage("Your personal space is synced ♡");
+        }
+      } catch (error) {
+        console.error("Error loading dashboard entries:", error);
+
+        if (active) {
+          setSyncMessage(
+            "We couldn't sync your entries. Please refresh and try again."
+          );
+        }
+      } finally {
+        if (active) setLoadingEntries(false);
+      }
+    }
+
+    loadEntries();
+
+    return () => {
+      active = false;
+    };
+  }, [todayKey]);
+
+  // Save mood to Supabase.
+  const handleMoodSelect = async (mood: string) => {
+    setSelectedMood(mood);
+    setMoodSaving(true);
+    setSyncMessage("");
+
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) throw new Error("Please log in again.");
+
+      const { data: existing, error: fetchError } = await supabase
+        .from("mood_entries")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("mood_date", todayKey)
+        .limit(1)
+        .maybeSingle();
+
+      if (fetchError) throw fetchError;
+
+      if (existing) {
+        const { error } = await supabase
+          .from("mood_entries")
+          .update({ mood })
+          .eq("id", existing.id);
+
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("mood_entries")
+          .insert({
+            user_id: user.id,
+            mood,
+            mood_date: todayKey,
+          });
+
+        if (error) throw error;
+      }
+
+      localStorage.setItem(
+        MOOD_KEY,
+        JSON.stringify({ date: todayKey, mood })
+      );
+
+      setSyncMessage("Mood saved with love ♡");
+    } catch (error) {
+      console.error("Error saving mood:", error);
+      setSyncMessage("Couldn't save your mood. Please try again.");
+    } finally {
+      setMoodSaving(false);
+    }
+  };
+
+  // Save journal to Supabase.
+  const saveJournal = async () => {
+    if (!journal.trim()) return;
+
+    setJournalSaving(true);
+    setSyncMessage("");
+
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) throw new Error("Please log in again.");
+
+      const { data: existing, error: fetchError } = await supabase
+        .from("journal_entries")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("entry_date", todayKey)
+        .limit(1)
+        .maybeSingle();
+
+      if (fetchError) throw fetchError;
+
+      if (existing) {
+        const { error } = await supabase
+          .from("journal_entries")
+          .update({
+            title: "Daily Journal",
+            content: journal,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", existing.id);
+
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("journal_entries")
+          .insert({
+            user_id: user.id,
+            title: "Daily Journal",
+            content: journal,
+            entry_date: todayKey,
+          });
+
+        if (error) throw error;
+      }
+
+      localStorage.setItem(
+        JOURNAL_KEY,
+        JSON.stringify({ date: todayKey, text: journal })
+      );
+
+      setJournalSaved(true);
+      setSyncMessage("Your thoughts are saved safely ♡");
+    } catch (error) {
+      console.error("Error saving journal:", error);
+      setJournalSaved(false);
+      setSyncMessage("Couldn't save your thoughts. Please try again.");
+    } finally {
+      setJournalSaving(false);
+    }
   };
 
   const formattedDate = today.toLocaleDateString("en-US", {
@@ -105,8 +321,13 @@ export default function HomeDashboard({ onNavigate }: Props) {
   });
 
   const hour = today.getHours();
+
   const greeting =
-    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+    hour < 12
+      ? "Good morning"
+      : hour < 17
+      ? "Good afternoon"
+      : "Good evening";
 
   return (
     <section className="home-sanctuary">
@@ -179,6 +400,7 @@ export default function HomeDashboard({ onNavigate }: Props) {
           </div>
 
           <h2>How is your heart today?</h2>
+
           <p className="card-description">
             Every feeling deserves a little space.
           </p>
@@ -190,8 +412,9 @@ export default function HomeDashboard({ onNavigate }: Props) {
                 className={`mood-option ${
                   selectedMood === mood.label ? "mood-selected" : ""
                 }`}
-                onClick={() => setSelectedMood(mood.label)}
+                onClick={() => handleMoodSelect(mood.label)}
                 aria-pressed={selectedMood === mood.label}
+                disabled={loadingEntries || moodSaving}
               >
                 <span>{mood.emoji}</span>
                 <small>{mood.label}</small>
@@ -200,7 +423,9 @@ export default function HomeDashboard({ onNavigate }: Props) {
           </div>
 
           <span className="mood-feedback">
-            {selectedMood
+            {loadingEntries
+              ? "Loading your daily check-in..."
+              : selectedMood
               ? `Your mood today: ${selectedMood} ♡`
               : "Choose the feeling closest to your heart."}
           </span>
@@ -226,6 +451,7 @@ export default function HomeDashboard({ onNavigate }: Props) {
           </div>
 
           <h2>Dear diary...</h2>
+
           <p className="card-description">
             What is one thing on your mind today?
           </p>
@@ -238,14 +464,19 @@ export default function HomeDashboard({ onNavigate }: Props) {
             }}
             placeholder="Today, I feel... I want... I am grateful for..."
             rows={4}
+            disabled={loadingEntries || journalSaving}
           />
 
           <button
             className="sanctuary-action-btn"
             onClick={saveJournal}
-            disabled={!journal.trim()}
+            disabled={!journal.trim() || loadingEntries || journalSaving}
           >
-            {journalSaved ? "Saved with love ♡" : "Save today's thoughts"}
+            {journalSaving
+              ? "Saving..."
+              : journalSaved
+              ? "Saved with love ♡"
+              : "Save today's thoughts"}
             <Heart size={15} />
           </button>
         </motion.div>
@@ -264,11 +495,15 @@ export default function HomeDashboard({ onNavigate }: Props) {
             </div>
 
             <h2>Your dream life awaits.</h2>
-            <p>Visit your vision board and give your dreams a home.</p>
+
+            <p>
+              Visit your vision board and give your dreams a home.
+            </p>
 
             <span className="text-link">
               Enter your dream world <ArrowUpRight size={15} />
             </span>
+
             <span className="vision-decoration">✧</span>
           </motion.button>
         </div>
@@ -279,6 +514,20 @@ export default function HomeDashboard({ onNavigate }: Props) {
         <span>As within, so without. Keep becoming her.</span>
         <Sun size={15} />
       </div>
+
+      {syncMessage && (
+        <p
+          style={{
+            textAlign: "center",
+            marginTop: "16px",
+            fontSize: "13px",
+            color: "#927b9f",
+          }}
+          role="status"
+        >
+          {syncMessage}
+        </p>
+      )}
     </section>
   );
 }

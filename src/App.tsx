@@ -13,6 +13,7 @@ import {
   X,
   Volume2,
   VolumeX,
+  LogOut,
 } from 'lucide-react'
 
 import HomeDashboard from './components/HomeDashboard'
@@ -21,8 +22,11 @@ import DreamWorld from './components/DreamWorld'
 import UniverseSurprises from './components/UniverseSurprises'
 import InnerWorld from './components/InnerWorld'
 import BecomingJourney from './components/BecomingJourney'
+import AuthScreen from './components/AuthScreen'
+import { supabase } from './lib/supabase'
 
 import './AppPages.css'
+import './components/AuthScreen.css'
 
 const pages = [
   { id: 'home', name: 'Home', icon: Home, subtitle: 'Your little universe' },
@@ -40,6 +44,14 @@ function App() {
   const [activePage, setActivePage] = useState('home')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  const [session, setSession] = useState<Awaited<
+    ReturnType<typeof supabase.auth.getSession>
+  >['data']['session']>(null)
+
+  const [authLoading, setAuthLoading] = useState(true)
+  const [signingOut, setSigningOut] = useState(false)
+  const [passwordRecovery, setPasswordRecovery] = useState(false)
+
   const [soundEnabled, setSoundEnabled] = useState(() => {
     try {
       return localStorage.getItem(SOUND_KEY) === 'on'
@@ -54,6 +66,42 @@ function App() {
   const fadeTimerRef = useRef<number | null>(null)
 
   const currentPage = pages.find((page) => page.id === activePage) ?? pages[0]
+
+  useEffect(() => {
+    let mounted = true
+
+    const loadSession = async () => {
+      const { data, error } = await supabase.auth.getSession()
+
+      if (!mounted) return
+
+      if (error) {
+        console.error('Unable to load session:', error.message)
+      }
+
+      setSession(data.session)
+      setAuthLoading(false)
+    }
+
+    loadSession()
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, newSession) => {
+      setSession(newSession)
+
+      if (event === 'PASSWORD_RECOVERY') {
+        setPasswordRecovery(true)
+      }
+
+      setAuthLoading(false)
+    })
+
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
+  }, [])
 
   const saveSoundPreference = (enabled: boolean) => {
     try {
@@ -110,7 +158,6 @@ function App() {
 
     try {
       clearFadeTimer()
-
       audio.volume = 0
       await audio.play()
 
@@ -189,6 +236,27 @@ function App() {
     })
   }
 
+  const handleSignOut = async () => {
+    setSigningOut(true)
+
+    const { error } = await supabase.auth.signOut()
+
+    if (error) {
+      console.error('Sign out failed:', error.message)
+      window.alert('Unable to sign out. Please try again.')
+    } else {
+      setActivePage('home')
+      setMobileMenuOpen(false)
+    }
+
+    setSigningOut(false)
+  }
+
+  const handlePasswordUpdated = () => {
+    setPasswordRecovery(false)
+    setActivePage('home')
+  }
+
   const renderPage = () => {
     switch (activePage) {
       case 'home':
@@ -219,186 +287,248 @@ function App() {
         onPause={() => setIsPlaying(false)}
       />
 
-      <button
-        type="button"
-        onClick={toggleMusic}
-        aria-label={
-          isPlaying
-            ? 'Turn background music off'
-            : 'Turn background music on'
-        }
-        title={
-          isPlaying
-            ? 'Turn background music off'
-            : soundEnabled
-              ? 'Resume background music'
-              : 'Turn background music on'
-        }
-        style={{
-          position: 'fixed',
-          right: '22px',
-          bottom: '22px',
-          zIndex: 1000,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '9px',
-          padding: '12px 17px',
-          border: '1px solid rgba(226, 207, 224, 0.9)',
-          borderRadius: '30px',
-          background: 'rgba(255, 250, 253, 0.94)',
-          color: '#896e91',
-          boxShadow: '0 5px 22px rgba(128, 94, 133, 0.13)',
-          backdropFilter: 'blur(12px)',
-          cursor: 'pointer',
-          fontFamily: 'inherit',
-          fontSize: '12px',
-          fontWeight: 600,
-          letterSpacing: '0.3px',
-        }}
-      >
-        {isPlaying ? (
-          <Volume2 size={17} strokeWidth={1.8} />
-        ) : (
-          <VolumeX size={17} strokeWidth={1.8} />
-        )}
-
-        <span>
-          {isPlaying
-            ? 'Sound On'
-            : soundEnabled
-              ? 'Resume Music'
-              : 'Sound Off'}
-        </span>
-      </button>
-
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.button
-            className="mobile-overlay"
-            aria-label="Close navigation menu"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setMobileMenuOpen(false)}
-          />
-        )}
-      </AnimatePresence>
-
-      <aside
-        className={`sidebar ${mobileMenuOpen ? 'sidebar-open' : ''}`}
-        aria-label="Main sidebar"
-      >
-        <div className="brand">
-          <div className="brand-symbol">✧</div>
-
-          <div>
-            <h2>AS WITHIN</h2>
-            <p>SO WITHOUT</p>
+      {authLoading ? (
+        <div className="auth-page">
+          <div className="auth-card">
+            <div className="auth-brand-symbol">✧</div>
+            <h1>AS WITHIN, SO WITHOUT</h1>
+            <p className="auth-description">Preparing your little universe...</p>
           </div>
-
+        </div>
+      ) : passwordRecovery ? (
+        <AuthScreen
+          key="password-recovery"
+          passwordRecovery
+          onPasswordUpdated={handlePasswordUpdated}
+        />
+      ) : !session ? (
+        <AuthScreen key="normal-auth" />
+      ) : (
+        <>
           <button
-            className="mobile-close"
-            aria-label="Close menu"
-            onClick={() => setMobileMenuOpen(false)}
+            type="button"
+            onClick={toggleMusic}
+            aria-label={
+              isPlaying
+                ? 'Turn background music off'
+                : 'Turn background music on'
+            }
+            title={
+              isPlaying
+                ? 'Turn background music off'
+                : soundEnabled
+                  ? 'Resume background music'
+                  : 'Turn background music on'
+            }
+            style={{
+              position: 'fixed',
+              right: '22px',
+              bottom: '22px',
+              zIndex: 1000,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '9px',
+              padding: '12px 17px',
+              border: '1px solid rgba(226, 207, 224, 0.9)',
+              borderRadius: '30px',
+              background: 'rgba(255, 250, 253, 0.94)',
+              color: '#896e91',
+              boxShadow: '0 5px 22px rgba(128, 94, 133, 0.13)',
+              backdropFilter: 'blur(12px)',
+              cursor: 'pointer',
+              fontFamily: 'inherit',
+              fontSize: '12px',
+              fontWeight: 600,
+              letterSpacing: '0.3px',
+            }}
           >
-            <X size={20} />
+            {isPlaying ? (
+              <Volume2 size={17} strokeWidth={1.8} />
+            ) : (
+              <VolumeX size={17} strokeWidth={1.8} />
+            )}
+
+            <span>
+              {isPlaying
+                ? 'Sound On'
+                : soundEnabled
+                  ? 'Resume Music'
+                  : 'Sound Off'}
+            </span>
           </button>
-        </div>
 
-        <div className="sidebar-intro">
-          <span>YOUR OWN LITTLE UNIVERSE</span>
-          <p>Dream · Align · Become</p>
-        </div>
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.button
+                className="mobile-overlay"
+                aria-label="Close navigation menu"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setMobileMenuOpen(false)}
+              />
+            )}
+          </AnimatePresence>
 
-        <nav className="sidebar-nav" aria-label="Main navigation">
-          <span className="nav-label">EXPLORE</span>
+          <aside
+            className={`sidebar ${mobileMenuOpen ? 'sidebar-open' : ''}`}
+            aria-label="Main sidebar"
+          >
+            <div className="brand">
+              <div className="brand-symbol">✧</div>
 
-          {pages.map((page) => {
-            const Icon = page.icon
-            const isActive = activePage === page.id
+              <div>
+                <h2>AS WITHIN</h2>
+                <p>SO WITHOUT</p>
+              </div>
 
-            return (
               <button
-                key={page.id}
-                className={`nav-item ${isActive ? 'nav-active' : ''}`}
-                onClick={() => navigate(page.id)}
-                aria-current={isActive ? 'page' : undefined}
+                className="mobile-close"
+                aria-label="Close menu"
+                onClick={() => setMobileMenuOpen(false)}
               >
-                <Icon size={18} strokeWidth={1.7} />
-                <span>{page.name}</span>
-
-                {isActive && <span className="active-dot" />}
+                <X size={20} />
               </button>
-            )
-          })}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <span className="sidebar-bottom-star">✧</span>
-          <p>Be gentle with yourself.</p>
-          <span>You're a work of art in progress.</span>
-        </div>
-      </aside>
-
-      <main className="main-area">
-        <header className="topbar">
-          <button
-            className="mobile-menu-button"
-            aria-label="Open navigation menu"
-            aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen(true)}
-          >
-            <Menu size={22} />
-          </button>
-
-          <div className="breadcrumb" aria-label="Current page">
-            <span>MY UNIVERSE</span>
-            <span className="breadcrumb-divider">/</span>
-            <strong>{currentPage.name}</strong>
-          </div>
-
-          <div className="topbar-note">
-            <Sparkles size={15} />
-            <span>this space is yours</span>
-          </div>
-        </header>
-
-        {activePage !== 'home' && (
-          <div className="page-heading">
-            <div>
-              <span className="eyebrow">YOUR PERSONAL SPACE</span>
-              <h1>{currentPage.name}</h1>
-              <p>{currentPage.subtitle}</p>
             </div>
 
-            <button
-              className="back-home"
-              onClick={() => navigate('home')}
-            >
-              <Home size={15} />
-              Home
-            </button>
-          </div>
-        )}
+            <div className="sidebar-intro">
+              <span>YOUR OWN LITTLE UNIVERSE</span>
+              <p>Dream · Align · Become</p>
+            </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activePage}
-            className="page-content"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-          >
-            {renderPage()}
-          </motion.div>
-        </AnimatePresence>
+            <nav className="sidebar-nav" aria-label="Main navigation">
+              <span className="nav-label">EXPLORE</span>
 
-        <footer className="app-footer">
-          <span>MADE WITH LOVE, FOR THE PERSON YOU ARE BECOMING</span>
-          <span>✧ AS WITHIN, SO WITHOUT ✧</span>
-        </footer>
-      </main>
+              {pages.map((page) => {
+                const Icon = page.icon
+                const isActive = activePage === page.id
+
+                return (
+                  <button
+                    key={page.id}
+                    className={`nav-item ${isActive ? 'nav-active' : ''}`}
+                    onClick={() => navigate(page.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    <Icon size={18} strokeWidth={1.7} />
+                    <span>{page.name}</span>
+
+                    {isActive && <span className="active-dot" />}
+                  </button>
+                )
+              })}
+            </nav>
+
+            <div className="sidebar-bottom">
+              <span className="sidebar-bottom-star">✧</span>
+              <p>Be gentle with yourself.</p>
+              <span>You're a work of art in progress.</span>
+
+              <div
+                style={{
+                  marginTop: '18px',
+                  paddingTop: '15px',
+                  borderTop: '1px solid rgba(180, 150, 180, 0.2)',
+                }}
+              >
+                <p
+                  style={{
+                    fontSize: '11px',
+                    overflowWrap: 'anywhere',
+                    marginBottom: '9px',
+                  }}
+                >
+                  {session.user.email}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  disabled={signingOut}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '7px',
+                    padding: '8px 13px',
+                    border: '1px solid rgba(180, 150, 180, 0.35)',
+                    borderRadius: '20px',
+                    background: 'rgba(255,255,255,0.55)',
+                    color: '#806b88',
+                    font: 'inherit',
+                    fontSize: '11px',
+                    cursor: signingOut ? 'wait' : 'pointer',
+                    opacity: signingOut ? 0.6 : 1,
+                  }}
+                >
+                  <LogOut size={14} />
+                  {signingOut ? 'Signing out...' : 'Sign out'}
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <main className="main-area">
+            <header className="topbar">
+              <button
+                className="mobile-menu-button"
+                aria-label="Open navigation menu"
+                aria-expanded={mobileMenuOpen}
+                onClick={() => setMobileMenuOpen(true)}
+              >
+                <Menu size={22} />
+              </button>
+
+              <div className="breadcrumb" aria-label="Current page">
+                <span>MY UNIVERSE</span>
+                <span className="breadcrumb-divider">/</span>
+                <strong>{currentPage.name}</strong>
+              </div>
+
+              <div className="topbar-note">
+                <Sparkles size={15} />
+                <span>this space is yours</span>
+              </div>
+            </header>
+
+            {activePage !== 'home' && (
+              <div className="page-heading">
+                <div>
+                  <span className="eyebrow">YOUR PERSONAL SPACE</span>
+                  <h1>{currentPage.name}</h1>
+                  <p>{currentPage.subtitle}</p>
+                </div>
+
+                <button
+                  className="back-home"
+                  onClick={() => navigate('home')}
+                >
+                  <Home size={15} />
+                  Home
+                </button>
+              </div>
+            )}
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activePage}
+                className="page-content"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25 }}
+              >
+                {renderPage()}
+              </motion.div>
+            </AnimatePresence>
+
+            <footer className="app-footer">
+              <span>MADE WITH LOVE, FOR THE PERSON YOU ARE BECOMING</span>
+              <span>✧ AS WITHIN, SO WITHOUT ✧</span>
+            </footer>
+          </main>
+        </>
+      )}
     </div>
   )
 }

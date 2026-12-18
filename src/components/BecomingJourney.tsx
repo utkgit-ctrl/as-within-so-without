@@ -6,10 +6,11 @@ import {
   Trophy, Heart, GraduationCap, Briefcase, Sun, Gem,
   Search, RotateCcw
 } from 'lucide-react'
+import { supabase } from '../lib/supabase'
 import './BecomingJourney.css'
 
 type Milestone = {
-  id: number
+  id: string
   title: string
   description: string
   category: string
@@ -30,13 +31,15 @@ const STORAGE_KEY = 'as-within-milestones'
 function BecomingJourney() {
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [loaded, setLoaded] = useState(false)
+  const [message, setMessage] = useState('')
+  const [saving, setSaving] = useState(false)
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState('Achievement')
   const [date, setDate] = useState(() => new Date().toLocaleDateString('en-CA'))
 
-  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [editTitle, setEditTitle] = useState('')
   const [editDescription, setEditDescription] = useState('')
   const [editCategory, setEditCategory] = useState('')
@@ -46,42 +49,159 @@ function BecomingJourney() {
   const [filterCategory, setFilterCategory] = useState('All')
   const [sortOrder, setSortOrder] = useState('newest')
 
+  // Load milestones from Supabase and migrate old local data if needed.
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed)) setMilestones(parsed)
+    const loadMilestones = async () => {
+      try {
+        const { data: userData, error: userError } =
+          await supabase.auth.getUser()
+
+        if (userError) throw userError
+
+        const user = userData.user
+
+        if (!user) {
+          setMessage('Please log in to access your journey.')
+          return
+        }
+
+        const { data, error } = await supabase
+          .from('journey_entries')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('entry_date', { ascending: false })
+
+        if (error) throw error
+
+        let databaseMilestones: Milestone[] = (data || []).map(item => ({
+          id: item.id,
+          title: item.title,
+          description: item.content,
+          category: item.category || 'Achievement',
+          date: item.entry_date,
+        }))
+
+        // Migrate existing localStorage milestones if the database is empty.
+        if (databaseMilestones.length === 0) {
+          const saved = localStorage.getItem(STORAGE_KEY)
+
+          if (saved) {
+            const oldMilestones: Milestone[] = JSON.parse(saved)
+
+            if (Array.isArray(oldMilestones) && oldMilestones.length > 0) {
+              const rows = oldMilestones.map(item => ({
+                user_id: user.id,
+                title: item.title,
+                content: item.description,
+                category: item.category,
+                entry_date: item.date,
+              }))
+
+              const { error: migrationError } = await supabase
+                .from('journey_entries')
+                .insert(rows)
+
+              if (migrationError) throw migrationError
+
+              const { data: migratedData, error: fetchError } = await supabase
+                .from('journey_entries')
+                .select('*')
+                .eq('user_id', user.id)
+                .order('entry_date', { ascending: false })
+
+              if (fetchError) throw fetchError
+
+              databaseMilestones = (migratedData || []).map(item => ({
+                id: item.id,
+                title: item.title,
+                description: item.content,
+                category: item.category || 'Achievement',
+                date: item.entry_date,
+              }))
+            }
+          }
+        }
+
+        setMilestones(databaseMilestones)
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(databaseMilestones))
+        setMessage('')
+      } catch (error) {
+        console.error('Error loading milestones:', error)
+
+        // Show local backup if Supabase cannot be reached.
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY)
+          if (saved) {
+            const parsed = JSON.parse(saved)
+            if (Array.isArray(parsed)) setMilestones(parsed)
+          }
+        } catch {
+          console.error('Could not load local milestones.')
+        }
+
+        setMessage('Could not sync your journey. Your saved local backup is available.')
+      } finally {
+        setLoaded(true)
       }
-    } catch {
-      console.error('Could not load your milestones.')
-    } finally {
-      setLoaded(true)
     }
+
+    loadMilestones()
   }, [])
 
+  // Keep a local backup of the milestones.
   useEffect(() => {
     if (loaded) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(milestones))
     }
   }, [milestones, loaded])
 
-  const addMilestone = () => {
-    if (!title.trim() || !description.trim() || !date) return
+  const addMilestone = async () => {
+    if (!title.trim() || !description.trim() || !date || saving) return
 
-    const newMilestone: Milestone = {
-      id: Date.now(),
-      title: title.trim(),
-      description: description.trim(),
-      category,
-      date,
+    setSaving(true)
+    setMessage('')
+
+    try {
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser()
+
+      if (userError) throw userError
+      if (!userData.user) throw new Error('Please log in first.')
+
+      const { data, error } = await supabase
+        .from('journey_entries')
+        .insert({
+          user_id: userData.user.id,
+          title: title.trim(),
+          content: description.trim(),
+          category,
+          entry_date: date,
+        })
+        .select()
+        .single()
+
+      if (error) throw error
+
+      const newMilestone: Milestone = {
+        id: data.id,
+        title: data.title,
+        description: data.content,
+        category: data.category || 'Achievement',
+        date: data.entry_date,
+      }
+
+      setMilestones(prev => [...prev, newMilestone])
+      setTitle('')
+      setDescription('')
+      setCategory('Achievement')
+      setDate(new Date().toLocaleDateString('en-CA'))
+      setMessage('Your moment has been saved ✨')
+    } catch (error) {
+      console.error('Error adding milestone:', error)
+      setMessage('Could not save your moment. Please try again.')
+    } finally {
+      setSaving(false)
     }
-
-    setMilestones(prev => [...prev, newMilestone])
-    setTitle('')
-    setDescription('')
-    setCategory('Achievement')
-    setDate(new Date().toLocaleDateString('en-CA'))
   }
 
   const startEditing = (item: Milestone) => {
@@ -92,28 +212,71 @@ function BecomingJourney() {
     setEditDate(item.date)
   }
 
-  const saveEdit = (id: number) => {
-    if (!editTitle.trim() || !editDescription.trim() || !editDate) return
+  const saveEdit = async (id: string) => {
+    if (!editTitle.trim() || !editDescription.trim() || !editDate || saving) return
 
-    setMilestones(prev =>
-      prev.map(item =>
-        item.id === id
-          ? {
-              ...item,
-              title: editTitle.trim(),
-              description: editDescription.trim(),
-              category: editCategory,
-              date: editDate,
-            }
-          : item
+    setSaving(true)
+    setMessage('')
+
+    try {
+      const { error } = await supabase
+        .from('journey_entries')
+        .update({
+          title: editTitle.trim(),
+          content: editDescription.trim(),
+          category: editCategory,
+          entry_date: editDate,
+        })
+        .eq('id', id)
+
+      if (error) throw error
+
+      setMilestones(prev =>
+        prev.map(item =>
+          item.id === id
+            ? {
+                ...item,
+                title: editTitle.trim(),
+                description: editDescription.trim(),
+                category: editCategory,
+                date: editDate,
+              }
+            : item
+        )
       )
-    )
 
-    setEditingId(null)
+      setEditingId(null)
+      setMessage('Your changes have been saved ✨')
+    } catch (error) {
+      console.error('Error updating milestone:', error)
+      setMessage('Could not update this moment. Please try again.')
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const deleteMilestone = (id: number) => {
-    setMilestones(prev => prev.filter(item => item.id !== id))
+  const deleteMilestone = async (id: string) => {
+    if (saving) return
+
+    setSaving(true)
+    setMessage('')
+
+    try {
+      const { error } = await supabase
+        .from('journey_entries')
+        .delete()
+        .eq('id', id)
+
+      if (error) throw error
+
+      setMilestones(prev => prev.filter(item => item.id !== id))
+      setMessage('Moment removed from your journey.')
+    } catch (error) {
+      console.error('Error deleting milestone:', error)
+      setMessage('Could not delete this moment. Please try again.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const formatDate = (value: string) =>
@@ -154,6 +317,17 @@ function BecomingJourney() {
 
   const hasActiveFilters =
     search !== '' || filterCategory !== 'All' || sortOrder !== 'newest'
+
+  if (!loaded) {
+    return (
+      <section className="becoming-section" id="becoming-journey">
+        <div className="becoming-empty">
+          <Sparkles size={28} />
+          <p>Gathering your beautiful moments...</p>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="becoming-section" id="becoming-journey">
@@ -259,10 +433,13 @@ function BecomingJourney() {
           <button
             className="becoming-save-btn"
             onClick={addMilestone}
-            disabled={!title.trim() || !description.trim() || !date}
+            disabled={!title.trim() || !description.trim() || !date || saving}
           >
-            <Sparkles size={16} /> Add to my journey
+            <Sparkles size={16} />
+            {saving ? 'Saving...' : 'Add to my journey'}
           </button>
+
+          {message && <p role="status">{message}</p>}
         </div>
       </div>
 
@@ -379,7 +556,10 @@ function BecomingJourney() {
                         onChange={e => setEditDate(e.target.value)}
                       />
                       <div className="milestone-actions">
-                        <button onClick={() => saveEdit(item.id)}>
+                        <button
+                          onClick={() => saveEdit(item.id)}
+                          disabled={saving}
+                        >
                           <Check size={14} /> Save changes
                         </button>
                         <button onClick={() => setEditingId(null)}>
@@ -402,10 +582,17 @@ function BecomingJourney() {
                       <div className="milestone-bottom">
                         <span><Heart size={13} /> A moment worth remembering</span>
                         <div>
-                          <button onClick={() => startEditing(item)} aria-label="Edit milestone">
+                          <button
+                            onClick={() => startEditing(item)}
+                            aria-label="Edit milestone"
+                          >
                             <Pencil size={14} />
                           </button>
-                          <button onClick={() => deleteMilestone(item.id)} aria-label="Delete milestone">
+                          <button
+                            onClick={() => deleteMilestone(item.id)}
+                            aria-label="Delete milestone"
+                            disabled={saving}
+                          >
                             <Trash2 size={14} />
                           </button>
                         </div>

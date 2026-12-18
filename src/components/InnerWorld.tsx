@@ -5,24 +5,25 @@ import {
   Heart, Sparkles, BookHeart, Plus, Trash2, Pencil,
   Check, X, Mail, Lock, Star, Flower2
 } from 'lucide-react'
+import { supabase } from '../lib/supabase'
 import './InnerWorld.css'
 
 type MoodEntry = {
-  id: number
+  id: string
   mood: string
   note: string
   date: string
 }
 
 type JournalEntry = {
-  id: number
+  id: string
   title: string
   content: string
   date: string
 }
 
 type FutureLetter = {
-  id: number
+  id: string
   title: string
   content: string
   unlockDate: string
@@ -57,6 +58,23 @@ const MOOD_KEY = 'as-within-moods'
 const LETTER_KEY = 'as-within-future-letters'
 const FAVORITE_KEY = 'as-within-favorite-affirmations'
 
+function getTodayKey() {
+  const date = new Date()
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function readLocal<T>(key: string): T[] {
+  try {
+    const saved = localStorage.getItem(key)
+    return saved ? JSON.parse(saved) : []
+  } catch {
+    return []
+  }
+}
+
 function InnerWorld() {
   const [moodsSaved, setMoodsSaved] = useState<MoodEntry[]>([])
   const [journal, setJournal] = useState<JournalEntry[]>([])
@@ -68,7 +86,7 @@ function InnerWorld() {
 
   const [journalTitle, setJournalTitle] = useState('')
   const [journalContent, setJournalContent] = useState('')
-  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [editTitle, setEditTitle] = useState('')
   const [editContent, setEditContent] = useState('')
 
@@ -77,27 +95,250 @@ function InnerWorld() {
   const [unlockDate, setUnlockDate] = useState('')
   const [openLetter, setOpenLetter] = useState<FutureLetter | null>(null)
 
-  const today = new Date().toISOString().slice(0, 10)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState('')
+
+  const today = getTodayKey()
+
   const [affirmationIndex, setAffirmationIndex] = useState(
     () => Math.floor(Math.random() * affirmations.length)
   )
 
+  // Load all Inner World data and migrate existing local data.
   useEffect(() => {
-    const load = <T,>(key: string, setter: (value: T) => void) => {
+    let active = true
+
+    const loadData = async () => {
+      setLoading(true)
+      setMessage('')
+
       try {
-        const saved = localStorage.getItem(key)
-        if (saved) setter(JSON.parse(saved))
-      } catch {
-        console.error(`Could not load ${key}`)
+        const { data: userData, error: userError } =
+          await supabase.auth.getUser()
+
+        if (userError) throw userError
+
+        const user = userData.user
+        if (!user) throw new Error('Please log in to access your Inner World.')
+
+        const [
+          moodResult,
+          journalResult,
+          letterResult,
+          favoriteResult
+        ] = await Promise.all([
+          supabase
+            .from('inner_mood_entries')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false }),
+
+          supabase
+            .from('journal_entries')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false }),
+
+          supabase
+            .from('future_letters')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false }),
+
+          supabase
+            .from('favorite_affirmations')
+            .select('*')
+            .eq('user_id', user.id)
+        ])
+
+        if (moodResult.error) throw moodResult.error
+        if (journalResult.error) throw journalResult.error
+        if (letterResult.error) throw letterResult.error
+        if (favoriteResult.error) throw favoriteResult.error
+
+        const cloudMoods: MoodEntry[] = (moodResult.data || []).map(item => ({
+          id: item.id,
+          mood: item.mood,
+          note: item.note || '',
+          date: item.mood_date
+        }))
+
+        const cloudJournal: JournalEntry[] = (journalResult.data || []).map(item => ({
+          id: item.id,
+          title: item.title || 'My journal',
+          content: item.content,
+          date: item.entry_date
+        }))
+
+        const cloudLetters: FutureLetter[] = (letterResult.data || []).map(item => ({
+          id: item.id,
+          title: item.title,
+          content: item.content,
+          unlockDate: item.unlock_date,
+          createdAt: item.created_at
+        }))
+
+        const cloudFavorites: string[] = (favoriteResult.data || []).map(
+          item => item.affirmation
+        )
+
+        // Migrate old mood entries from localStorage.
+        const oldMoods = readLocal<MoodEntry>(MOOD_KEY)
+
+        for (const item of oldMoods) {
+          const alreadyExists = cloudMoods.some(
+            saved => saved.mood === item.mood &&
+              saved.date === item.date &&
+              saved.note === item.note
+          )
+
+          if (!alreadyExists) {
+            const { data, error } = await supabase
+              .from('inner_mood_entries')
+              .insert({
+                user_id: user.id,
+                mood: item.mood,
+                note: item.note || '',
+                mood_date: item.date
+              })
+              .select()
+              .single()
+
+            if (error) throw error
+
+            cloudMoods.push({
+              id: data.id,
+              mood: data.mood,
+              note: data.note || '',
+              date: data.mood_date
+            })
+          }
+        }
+
+        // Migrate old journal entries.
+        const oldJournal = readLocal<JournalEntry>(JOURNAL_KEY)
+
+        for (const item of oldJournal) {
+          const alreadyExists = cloudJournal.some(
+            saved => saved.title === item.title &&
+              saved.content === item.content &&
+              saved.date === item.date
+          )
+
+          if (!alreadyExists) {
+            const { data, error } = await supabase
+              .from('journal_entries')
+              .insert({
+                user_id: user.id,
+                title: item.title,
+                content: item.content,
+                entry_date: item.date
+              })
+              .select()
+              .single()
+
+            if (error) throw error
+
+            cloudJournal.push({
+              id: data.id,
+              title: data.title,
+              content: data.content,
+              date: data.entry_date
+            })
+          }
+        }
+
+        // Migrate old future letters.
+        const oldLetters = readLocal<FutureLetter>(LETTER_KEY)
+
+        for (const item of oldLetters) {
+          const alreadyExists = cloudLetters.some(
+            saved => saved.title === item.title &&
+              saved.content === item.content &&
+              saved.unlockDate === item.unlockDate
+          )
+
+          if (!alreadyExists) {
+            const { data, error } = await supabase
+              .from('future_letters')
+              .insert({
+                user_id: user.id,
+                title: item.title,
+                content: item.content,
+                unlock_date: item.unlockDate,
+                created_at: item.createdAt || new Date().toISOString()
+              })
+              .select()
+              .single()
+
+            if (error) throw error
+
+            cloudLetters.push({
+              id: data.id,
+              title: data.title,
+              content: data.content,
+              unlockDate: data.unlock_date,
+              createdAt: data.created_at
+            })
+          }
+        }
+
+        // Migrate saved affirmations.
+        const oldFavorites = readLocal<string>(FAVORITE_KEY)
+
+        for (const affirmation of oldFavorites) {
+          if (!cloudFavorites.includes(affirmation)) {
+            const { error } = await supabase
+              .from('favorite_affirmations')
+              .insert({
+                user_id: user.id,
+                affirmation
+              })
+
+            if (error && error.code !== '23505') throw error
+            cloudFavorites.push(affirmation)
+          }
+        }
+
+        if (!active) return
+
+        cloudMoods.sort((a, b) => b.date.localeCompare(a.date))
+        cloudJournal.sort((a, b) => b.date.localeCompare(a.date))
+        cloudLetters.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+
+        setMoodsSaved(cloudMoods)
+        setJournal(cloudJournal)
+        setLetters(cloudLetters)
+        setFavorites([...new Set(cloudFavorites)])
+
+        // Refresh local backups after loading and migration.
+        localStorage.setItem(MOOD_KEY, JSON.stringify(cloudMoods))
+        localStorage.setItem(JOURNAL_KEY, JSON.stringify(cloudJournal))
+        localStorage.setItem(LETTER_KEY, JSON.stringify(cloudLetters))
+        localStorage.setItem(FAVORITE_KEY, JSON.stringify([...new Set(cloudFavorites)]))
+      } catch (error) {
+        console.error('Inner World loading error:', error)
+        if (active) {
+          setMessage(
+            error instanceof Error
+              ? error.message
+              : 'Could not load your Inner World data.'
+          )
+        }
+      } finally {
+        if (active) setLoading(false)
       }
     }
 
-    load<MoodEntry[]>(MOOD_KEY, setMoodsSaved)
-    load<JournalEntry[]>(JOURNAL_KEY, setJournal)
-    load<FutureLetter[]>(LETTER_KEY, setLetters)
-    load<string[]>(FAVORITE_KEY, setFavorites)
+    loadData()
+
+    return () => {
+      active = false
+    }
   }, [])
 
+  // Keep local backups updated.
   useEffect(() => {
     localStorage.setItem(MOOD_KEY, JSON.stringify(moodsSaved))
   }, [moodsSaved])
@@ -114,36 +355,94 @@ function InnerWorld() {
     localStorage.setItem(FAVORITE_KEY, JSON.stringify(favorites))
   }, [favorites])
 
-  const saveMood = () => {
-    if (!selectedMood) return
+  const saveMood = async () => {
+    if (!selectedMood || saving) return
 
-    const entry: MoodEntry = {
-      id: Date.now(),
-      mood: selectedMood,
-      note: moodNote.trim(),
-      date: today,
+    setSaving(true)
+    setMessage('')
+
+    try {
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser()
+
+      if (userError) throw userError
+      if (!userData.user) throw new Error('Please log in again.')
+
+      const { data, error } = await supabase
+        .from('inner_mood_entries')
+        .insert({
+          user_id: userData.user.id,
+          mood: selectedMood,
+          note: moodNote.trim(),
+          mood_date: today
+        })
+        .select()
+        .single()
+
+      if (error) throw error
+
+      const entry: MoodEntry = {
+        id: data.id,
+        mood: data.mood,
+        note: data.note || '',
+        date: data.mood_date
+      }
+
+      setMoodsSaved(prev => [entry, ...prev])
+      setSelectedMood('')
+      setMoodNote('')
+    } catch (error) {
+      console.error(error)
+      setMessage(error instanceof Error ? error.message : 'Could not save your mood.')
+    } finally {
+      setSaving(false)
     }
-
-    setMoodsSaved(prev => [entry, ...prev])
-    setSelectedMood('')
-    setMoodNote('')
   }
 
   const todayMood = moodsSaved.find(item => item.date === today)
 
-  const addJournal = () => {
-    if (!journalTitle.trim() || !journalContent.trim()) return
+  const addJournal = async () => {
+    if (!journalTitle.trim() || !journalContent.trim() || saving) return
 
-    const entry: JournalEntry = {
-      id: Date.now(),
-      title: journalTitle.trim(),
-      content: journalContent.trim(),
-      date: today,
+    setSaving(true)
+    setMessage('')
+
+    try {
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser()
+
+      if (userError) throw userError
+      if (!userData.user) throw new Error('Please log in again.')
+
+      const { data, error } = await supabase
+        .from('journal_entries')
+        .insert({
+          user_id: userData.user.id,
+          title: journalTitle.trim(),
+          content: journalContent.trim(),
+          entry_date: today
+        })
+        .select()
+        .single()
+
+      if (error) throw error
+
+      const entry: JournalEntry = {
+        id: data.id,
+        title: data.title,
+        content: data.content,
+        date: data.entry_date
+      }
+
+      setJournal(prev => [entry, ...prev])
+      setJournalTitle('')
+      setJournalContent('')
+    } catch (error) {
+      console.error(error)
+      setMessage(error instanceof Error ? error.message : 'Could not save your journal entry.')
+    } finally {
+      setSaving(false)
     }
-
-    setJournal(prev => [entry, ...prev])
-    setJournalTitle('')
-    setJournalContent('')
   }
 
   const startJournalEdit = (entry: JournalEntry) => {
@@ -152,42 +451,179 @@ function InnerWorld() {
     setEditContent(entry.content)
   }
 
-  const saveJournalEdit = (id: number) => {
-    if (!editTitle.trim() || !editContent.trim()) return
+  const saveJournalEdit = async (id: string) => {
+    if (!editTitle.trim() || !editContent.trim() || saving) return
 
-    setJournal(prev =>
-      prev.map(item =>
-        item.id === id
-          ? { ...item, title: editTitle.trim(), content: editContent.trim() }
-          : item
+    setSaving(true)
+    setMessage('')
+
+    try {
+      const { error } = await supabase
+        .from('journal_entries')
+        .update({
+          title: editTitle.trim(),
+          content: editContent.trim(),
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', id)
+
+      if (error) throw error
+
+      setJournal(prev =>
+        prev.map(item =>
+          item.id === id
+            ? { ...item, title: editTitle.trim(), content: editContent.trim() }
+            : item
+        )
       )
-    )
-    setEditingId(null)
-  }
 
-  const addLetter = () => {
-    if (!letterTitle.trim() || !letterContent.trim() || !unlockDate) return
-
-    const letter: FutureLetter = {
-      id: Date.now(),
-      title: letterTitle.trim(),
-      content: letterContent.trim(),
-      unlockDate,
-      createdAt: new Date().toISOString(),
+      setEditingId(null)
+    } catch (error) {
+      console.error(error)
+      setMessage(error instanceof Error ? error.message : 'Could not update your journal entry.')
+    } finally {
+      setSaving(false)
     }
-
-    setLetters(prev => [letter, ...prev])
-    setLetterTitle('')
-    setLetterContent('')
-    setUnlockDate('')
   }
 
-  const toggleFavorite = (value: string) => {
-    setFavorites(prev =>
-      prev.includes(value)
-        ? prev.filter(item => item !== value)
-        : [...prev, value]
-    )
+  const deleteJournal = async (id: string) => {
+    if (saving) return
+
+    setSaving(true)
+    setMessage('')
+
+    try {
+      const { error } = await supabase
+        .from('journal_entries')
+        .delete()
+        .eq('id', id)
+
+      if (error) throw error
+
+      setJournal(prev => prev.filter(item => item.id !== id))
+      if (editingId === id) setEditingId(null)
+    } catch (error) {
+      console.error(error)
+      setMessage(error instanceof Error ? error.message : 'Could not delete your journal entry.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const addLetter = async () => {
+    if (!letterTitle.trim() || !letterContent.trim() || !unlockDate || saving) return
+
+    setSaving(true)
+    setMessage('')
+
+    try {
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser()
+
+      if (userError) throw userError
+      if (!userData.user) throw new Error('Please log in again.')
+
+      const { data, error } = await supabase
+        .from('future_letters')
+        .insert({
+          user_id: userData.user.id,
+          title: letterTitle.trim(),
+          content: letterContent.trim(),
+          unlock_date: unlockDate
+        })
+        .select()
+        .single()
+
+      if (error) throw error
+
+      const letter: FutureLetter = {
+        id: data.id,
+        title: data.title,
+        content: data.content,
+        unlockDate: data.unlock_date,
+        createdAt: data.created_at
+      }
+
+      setLetters(prev => [letter, ...prev])
+      setLetterTitle('')
+      setLetterContent('')
+      setUnlockDate('')
+    } catch (error) {
+      console.error(error)
+      setMessage(error instanceof Error ? error.message : 'Could not seal your letter.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const deleteLetter = async (id: string) => {
+    if (saving) return
+
+    setSaving(true)
+    setMessage('')
+
+    try {
+      const { error } = await supabase
+        .from('future_letters')
+        .delete()
+        .eq('id', id)
+
+      if (error) throw error
+
+      setLetters(prev => prev.filter(item => item.id !== id))
+
+      if (openLetter?.id === id) setOpenLetter(null)
+    } catch (error) {
+      console.error(error)
+      setMessage(error instanceof Error ? error.message : 'Could not delete your letter.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const toggleFavorite = async (value: string) => {
+    if (saving) return
+
+    setSaving(true)
+    setMessage('')
+
+    const isFavorite = favorites.includes(value)
+
+    try {
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser()
+
+      if (userError) throw userError
+      if (!userData.user) throw new Error('Please log in again.')
+
+      if (isFavorite) {
+        const { error } = await supabase
+          .from('favorite_affirmations')
+          .delete()
+          .eq('user_id', userData.user.id)
+          .eq('affirmation', value)
+
+        if (error) throw error
+
+        setFavorites(prev => prev.filter(item => item !== value))
+      } else {
+        const { error } = await supabase
+          .from('favorite_affirmations')
+          .insert({
+            user_id: userData.user.id,
+            affirmation: value
+          })
+
+        if (error) throw error
+
+        setFavorites(prev => [...prev, value])
+      }
+    } catch (error) {
+      console.error(error)
+      setMessage(error instanceof Error ? error.message : 'Could not update your saved affirmations.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   const formatDate = (value: string) =>
@@ -198,6 +634,20 @@ function InnerWorld() {
     })
 
   const currentAffirmation = affirmations[affirmationIndex]
+
+  if (loading) {
+    return (
+      <section className="inner-section" id="inner-world">
+        <div className="inner-heading">
+          <span className="inner-eyebrow">
+            <Heart size={14} /> COME HOME TO YOURSELF
+          </span>
+          <h2>Welcome to your Inner World</h2>
+          <p>Gathering your little moments and memories...</p>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="inner-section" id="inner-world">
@@ -210,6 +660,12 @@ function InnerWorld() {
           A gentle reminder that you deserve the same love you give to the world.
         </p>
       </div>
+
+      {message && (
+        <div className="inner-error-message" role="alert">
+          {message}
+        </div>
+      )}
 
       {/* MOOD GARDEN */}
       <div className="inner-card mood-card">
@@ -243,6 +699,7 @@ function InnerWorld() {
                   key={mood.name}
                   className={`mood-option ${selectedMood === mood.name ? 'chosen' : ''}`}
                   onClick={() => setSelectedMood(mood.name)}
+                  disabled={saving}
                 >
                   <span>{mood.emoji}</span>
                   <small>{mood.name}</small>
@@ -265,8 +722,12 @@ function InnerWorld() {
                   placeholder="Would you like to tell yourself anything about today?"
                   rows={2}
                 />
-                <button className="inner-primary-btn" onClick={saveMood}>
-                  <Heart size={15} /> Save today's mood
+                <button
+                  className="inner-primary-btn"
+                  onClick={saveMood}
+                  disabled={saving}
+                >
+                  <Heart size={15} /> {saving ? 'Saving...' : "Save today's mood"}
                 </button>
               </motion.div>
             )}
@@ -309,6 +770,7 @@ function InnerWorld() {
           <button
             className={`inner-favorite-btn ${favorites.includes(currentAffirmation) ? 'is-favorite' : ''}`}
             onClick={() => toggleFavorite(currentAffirmation)}
+            disabled={saving}
           >
             <Heart size={16} fill={favorites.includes(currentAffirmation) ? 'currentColor' : 'none'} />
             {favorites.includes(currentAffirmation) ? 'Saved' : 'Save affirmation'}
@@ -323,7 +785,11 @@ function InnerWorld() {
             favorites.map(item => (
               <div className="favorite-item" key={item}>
                 <span>“{item}”</span>
-                <button onClick={() => toggleFavorite(item)} aria-label="Remove favorite">
+                <button
+                  onClick={() => toggleFavorite(item)}
+                  aria-label="Remove favorite"
+                  disabled={saving}
+                >
                   <X size={14} />
                 </button>
               </div>
@@ -361,9 +827,9 @@ function InnerWorld() {
           <button
             className="inner-primary-btn"
             onClick={addJournal}
-            disabled={!journalTitle.trim() || !journalContent.trim()}
+            disabled={!journalTitle.trim() || !journalContent.trim() || saving}
           >
-            <Plus size={16} /> Save journal entry
+            <Plus size={16} /> {saving ? 'Saving...' : 'Save journal entry'}
           </button>
         </div>
 
@@ -390,10 +856,13 @@ function InnerWorld() {
                       rows={4}
                     />
                     <div className="inner-actions">
-                      <button onClick={() => saveJournalEdit(entry.id)}>
+                      <button
+                        onClick={() => saveJournalEdit(entry.id)}
+                        disabled={saving}
+                      >
                         <Check size={14} /> Save
                       </button>
-                      <button onClick={() => setEditingId(null)}>
+                      <button onClick={() => setEditingId(null)} disabled={saving}>
                         <X size={14} /> Cancel
                       </button>
                     </div>
@@ -406,12 +875,17 @@ function InnerWorld() {
                         <h4>{entry.title}</h4>
                       </div>
                       <div className="journal-entry-actions">
-                        <button onClick={() => startJournalEdit(entry)} aria-label="Edit entry">
+                        <button
+                          onClick={() => startJournalEdit(entry)}
+                          aria-label="Edit entry"
+                          disabled={saving}
+                        >
                           <Pencil size={14} />
                         </button>
                         <button
-                          onClick={() => setJournal(prev => prev.filter(item => item.id !== entry.id))}
+                          onClick={() => deleteJournal(entry.id)}
                           aria-label="Delete entry"
+                          disabled={saving}
                         >
                           <Trash2 size={14} />
                         </button>
@@ -464,9 +938,9 @@ function InnerWorld() {
           <button
             className="inner-primary-btn"
             onClick={addLetter}
-            disabled={!letterTitle.trim() || !letterContent.trim() || !unlockDate}
+            disabled={!letterTitle.trim() || !letterContent.trim() || !unlockDate || saving}
           >
-            <Mail size={16} /> Seal my letter
+            <Mail size={16} /> {saving ? 'Sealing...' : 'Seal my letter'}
           </button>
         </div>
 
@@ -498,8 +972,9 @@ function InnerWorld() {
                   )}
                   <button
                     className="letter-delete"
-                    onClick={() => setLetters(prev => prev.filter(item => item.id !== letter.id))}
+                    onClick={() => deleteLetter(letter.id)}
                     aria-label="Delete letter"
+                    disabled={saving}
                   >
                     <Trash2 size={14} />
                   </button>
