@@ -1,0 +1,530 @@
+
+.gratitude-section {
+  width: 100%;
+  padding: 35px 0;
+  color: #69566b;
+}
+
+.gratitude-heading {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.gratitude-eyebrow {
+  color: #bd8da8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.gratitude-heading h2 {
+  margin: 10px 0;
+  color: #795f78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(27px, 4vw, 38px);
+  font-weight: 500;
+}
+
+.gratitude-heading > p {
+  color: #a391a3;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.gratitude-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, .8fr) minmax(350px, 1.2fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.gratitude-left {
+  display: grid;
+  gap: 20px;
+}
+
+.gratitude-write-card,
+.gratitude-jar-card,
+.gratitude-calendar-card {
+  background: linear-gradient(145deg, #fffdfd, #fff8f5 65%, #faf4fb);
+  border: 1px solid #f0e2e9;
+  border-radius: 20px;
+  padding: 23px;
+  box-shadow: 0 8px 30px rgba(151, 112, 143, .055);
+}
+
+.gratitude-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #bd8fa9;
+}
+
+.gratitude-card-heading h3,
+.gratitude-jar-card h3,
+.gratitude-calendar-title h3 {
+  margin: 0;
+  color: #795f78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.gratitude-hint {
+  color: #a391a3;
+  font-size: 12px;
+  margin: 12px 0;
+}
+
+.gratitude-write-card textarea,
+.entry-edit textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #f0e1e8;
+  border-radius: 12px;
+  padding: 14px;
+  color: #69566b;
+  background: #fffafa;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.gratitude-write-card textarea:focus,
+.entry-edit textarea:focus {
+  border-color: #d4a9c2;
+  box-shadow: 0 0 0 3px #f9eaf0;
+}
+
+.gratitude-write-card textarea::placeholder {
+  color: #c1afbd;
+}
+
+.gratitude-add-btn,
+.gratitude-jar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 30px;
+  padding: 12px 16px;
+  margin-top: 13px;
+  color: white;
+  background: linear-gradient(110deg, #d49bb5, #ae9acb);
+  cursor: pointer;
+  font-size: 12px;
+  transition: .2s ease;
+}
+
+.gratitude-add-btn:hover,
+.gratitude-jar-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px #caa8c044;
+}
+
+.gratitude-jar-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.gratitude-jar-card {
+  text-align: center;
+  background: linear-gradient(145deg, #f9e7ed, #fff9f1 55%, #eee6f5);
+}
+
+.jar-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: #b789a9;
+  background: #fffdfd;
+  border-radius: 50%;
+  box-shadow: 0 5px 18px #d8b8ce44;
+}
+
+.jar-sparkle {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  color: #c7a675;
+}
+
+.gratitude-jar-card h3 {
+  font-size: 21px;
+}
+
+.gratitude-jar-card > p {
+  color: #98879a;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 10px 0;
+}
+
+.jar-empty-note {
+  display: block;
+  margin-top: 10px;
+  color: #ad9caf;
+  font-size: 10px;
+}
+
+.gratitude-calendar-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.gratitude-calendar-title h3 {
+  margin-top: 7px;
+}
+
+.gratitude-total {
+  color: #a17c9c;
+  background: #f9eaf0;
+  border-radius: 20px;
+  padding: 7px 11px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.calendar-month-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 17px;
+}
+
+.calendar-month-row strong {
+  color: #795f78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.calendar-month-row button,
+.entry-actions button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  color: #a47f9d;
+  background: #f9eaf0;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  padding: 7px 0;
+  color: #b59dab;
+  font-size: 10px;
+}
+
+.calendar-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: #806c82;
+  background: #fff8f8;
+  cursor: pointer;
+  font-size: 12px;
+  transition: .2s ease;
+}
+
+.calendar-day:hover {
+  background: #f8e6ed;
+}
+
+.calendar-day.empty {
+  background: transparent;
+  cursor: default;
+}
+
+.calendar-day.today {
+  border-color: #d4a6bf;
+}
+
+.calendar-day.selected {
+  color: white;
+  background: linear-gradient(135deg, #d49bb5, #a995c3);
+}
+
+.calendar-dot {
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #c7a675;
+}
+
+.calendar-day.selected .calendar-dot {
+  background: white;
+}
+
+.calendar-legend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid #f0e5e9;
+}
+
+.calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #a391a3;
+  font-size: 10px;
+}
+
+.calendar-legend i {
+  width: 7px;
+  height: 7px;
+  background: #d1a66e;
+  border-radius: 50%;
+}
+
+.calendar-legend button {
+  border: 0;
+  color: #aa83a1;
+  background: transparent;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.selected-day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 13px;
+}
+
+.selected-day-heading h4 {
+  margin: 6px 0 0;
+  color: #795f78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.selected-day-heading > span {
+  color: #b18ba6;
+  font-size: 10px;
+}
+
+.gratitude-history {
+  display: grid;
+  gap: 10px;
+}
+
+.gratitude-no-entry {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 24px 10px;
+  color: #bd91ac;
+}
+
+.gratitude-no-entry p {
+  margin: 9px 0 5px;
+  color: #806c82;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+}
+
+.gratitude-no-entry span {
+  color: #b1a5b8;
+  font-size: 10px;
+}
+
+.gratitude-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid #f0e5e9;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #fffafa, #fdf9ff);
+}
+
+.entry-heart {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #cb91aa;
+}
+
+.entry-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry-content p {
+  margin: 0;
+  color: #76647b;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.entry-content > span {
+  display: block;
+  margin-top: 7px;
+  color: #b0a4b7;
+  font-size: 10px;
+}
+
+.entry-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.entry-actions button {
+  width: 28px;
+  height: 28px;
+}
+
+.entry-actions button:hover {
+  color: #795f78;
+  background: #f4e5ed;
+}
+
+.entry-edit {
+  display: grid;
+  gap: 8px;
+}
+
+.entry-edit button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  border: 0;
+  color: #a17c9c;
+  background: transparent;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.gratitude-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(72, 51, 70, .35);
+  backdrop-filter: blur(8px);
+}
+
+.gratitude-reveal-modal {
+  position: relative;
+  width: min(430px, 100%);
+  box-sizing: border-box;
+  padding: 42px 30px 30px;
+  border: 1px solid #f0dce8;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #fffdfd, #fff2f3 55%, #f6effa);
+  text-align: center;
+  box-shadow: 0 20px 70px rgba(85, 54, 79, .16);
+}
+
+.gratitude-modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #a68da5;
+  cursor: pointer;
+}
+
+.reveal-sparkle {
+  color: #c7a675;
+  margin-bottom: 14px;
+}
+
+.gratitude-reveal-modal > span {
+  display: block;
+  color: #b184a3;
+  font-size: 9px;
+  letter-spacing: 1.8px;
+  font-weight: 700;
+}
+
+.gratitude-reveal-modal h3 {
+  color: #795f78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.gratitude-reveal-modal blockquote {
+  margin: 22px 0;
+  padding: 17px;
+  border-radius: 13px;
+  color: #806982;
+  background: linear-gradient(110deg, #f9e7ed, #f2eafa);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.gratitude-reveal-modal > p {
+  color: #aa9bb0;
+  font-size: 10px;
+}
+
+@media (max-width: 760px) {
+  .gratitude-section {
+    padding: 24px 0;
+  }
+
+  .gratitude-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .gratitude-calendar-card,
+  .gratitude-write-card,
+  .gratitude-jar-card {
+    padding: 19px;
+  }
+}
+
+@media (max-width: 380px) {
+  .calendar-grid {
+    gap: 3px;
+  }
+
+  .calendar-day {
+    border-radius: 8px;
+    font-size: 11px;
+  }
+
+  .gratitude-calendar-title {
+    align-items: flex-start;
+  }
+}

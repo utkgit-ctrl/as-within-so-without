@@ -1,0 +1,309 @@
+
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Sparkles,
+  Plus,
+  Heart,
+  Pencil,
+  Trash2,
+  X,
+  Check,
+  Gift,
+  Star,
+} from "lucide-react";
+import "./UniverseSurprises.css";
+
+type Surprise = {
+  id: number;
+  title: string;
+  description: string;
+  category: string;
+  date: string;
+  createdAt: string;
+};
+
+const STORAGE_KEY = "as-within-universe-surprises";
+
+const categories = [
+  "Unexpected blessing",
+  "Beautiful coincidence",
+  "New opportunity",
+  "Kind gesture",
+  "A sign from the universe",
+  "Personal win",
+  "Something else",
+];
+
+export default function UniverseSurprises() {
+  const [surprises, setSurprises] = useState<Surprise[]>([]);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState(categories[0]);
+  const [date, setDate] = useState(
+    new Date().toISOString().slice(0, 10)
+  );
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editCategory, setEditCategory] = useState(categories[0]);
+
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        setSurprises(JSON.parse(saved));
+      } catch {
+        setSurprises([]);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(surprises));
+  }, [surprises]);
+
+  const addSurprise = () => {
+    if (!title.trim() || !description.trim() || !date) return;
+
+    const newSurprise: Surprise = {
+      id: Date.now(),
+      title: title.trim(),
+      description: description.trim(),
+      category,
+      date,
+      createdAt: new Date().toISOString(),
+    };
+
+    setSurprises((prev) =>
+      [newSurprise, ...prev].sort(
+        (a, b) => b.date.localeCompare(a.date)
+      )
+    );
+
+    setTitle("");
+    setDescription("");
+    setCategory(categories[0]);
+    setDate(new Date().toISOString().slice(0, 10));
+  };
+
+  const deleteSurprise = (id: number) => {
+    setSurprises((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const startEditing = (item: Surprise) => {
+    setEditingId(item.id);
+    setEditTitle(item.title);
+    setEditDescription(item.description);
+    setEditCategory(item.category);
+  };
+
+  const saveEdit = (id: number) => {
+    if (!editTitle.trim() || !editDescription.trim()) return;
+
+    setSurprises((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              title: editTitle.trim(),
+              description: editDescription.trim(),
+              category: editCategory,
+            }
+          : item
+      )
+    );
+    setEditingId(null);
+  };
+
+  const formatDate = (value: string) =>
+    new Date(`${value}T12:00:00`).toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+
+  return (
+    <section className="universe-section" id="universe-surprises">
+      <div className="universe-heading">
+        <span className="universe-eyebrow">
+          <Sparkles size={14} /> LITTLE MIRACLES, BIG FEELINGS
+        </span>
+        <h2>The Universe Loves Surprising Me</h2>
+        <p>
+          A place to remember the beautiful things you never saw coming.
+        </p>
+      </div>
+
+      <div className="universe-layout">
+        <div className="universe-form-card">
+          <div className="universe-form-icon">
+            <Gift size={25} />
+          </div>
+
+          <h3>Something lovely happened?</h3>
+          <p className="universe-form-subtitle">
+            Don't let the little miracles slip away. Save them here.
+          </p>
+
+          <label htmlFor="surprise-title">What happened?</label>
+          <input
+            id="surprise-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="A surprise phone call, a new opportunity..."
+          />
+
+          <label htmlFor="surprise-description">Tell me the story</label>
+          <textarea
+            id="surprise-description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Write down what happened and how it made you feel..."
+            rows={4}
+          />
+
+          <label htmlFor="surprise-category">What kind of magic was it?</label>
+          <select
+            id="surprise-category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            {categories.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="surprise-date">When did it happen?</label>
+          <input
+            id="surprise-date"
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+
+          <button
+            className="universe-submit"
+            onClick={addSurprise}
+            disabled={!title.trim() || !description.trim() || !date}
+          >
+            <Plus size={17} /> Save this little miracle
+          </button>
+        </div>
+
+        <div className="universe-timeline-card">
+          <div className="universe-timeline-heading">
+            <div>
+              <span className="universe-eyebrow">
+                <Star size={13} /> YOUR COLLECTION
+              </span>
+              <h3>Your moments of magic</h3>
+            </div>
+            <span className="universe-count">
+              {surprises.length} saved
+            </span>
+          </div>
+
+          {surprises.length === 0 ? (
+            <div className="universe-empty">
+              <div className="universe-empty-icon">
+                <Sparkles size={27} />
+              </div>
+              <h4>Your story of magic starts here.</h4>
+              <p>
+                Every unexpected smile, answered wish and beautiful
+                coincidence deserves a place in your story.
+              </p>
+            </div>
+          ) : (
+            <div className="universe-timeline">
+              <AnimatePresence>
+                {surprises.map((item) => (
+                  <motion.article
+                    className="universe-memory"
+                    key={item.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                  >
+                    <div className="universe-memory-marker">
+                      <Heart size={14} />
+                    </div>
+
+                    <div className="universe-memory-content">
+                      {editingId === item.id ? (
+                        <div className="universe-edit-form">
+                          <input
+                            value={editTitle}
+                            onChange={(e) =>
+                              setEditTitle(e.target.value)
+                            }
+                            placeholder="Title"
+                          />
+                          <textarea
+                            value={editDescription}
+                            onChange={(e) =>
+                              setEditDescription(e.target.value)
+                            }
+                            rows={3}
+                          />
+                          <select
+                            value={editCategory}
+                            onChange={(e) =>
+                              setEditCategory(e.target.value)
+                            }
+                          >
+                            {categories.map((option) => (
+                              <option key={option} value={option}>
+                                {option}
+                              </option>
+                            ))}
+                          </select>
+                          <div className="universe-edit-actions">
+                            <button onClick={() => saveEdit(item.id)}>
+                              <Check size={14} /> Save
+                            </button>
+                            <button onClick={() => setEditingId(null)}>
+                              <X size={14} /> Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="universe-memory-top">
+                            <span className="universe-memory-date">
+                              {formatDate(item.date)}
+                            </span>
+                            <span className="universe-category">
+                              {item.category}
+                            </span>
+                          </div>
+
+                          <h4>{item.title}</h4>
+                          <p>{item.description}</p>
+
+                          <div className="universe-memory-actions">
+                            <button onClick={() => startEditing(item)}>
+                              <Pencil size={13} /> Edit
+                            </button>
+                            <button
+                              onClick={() => deleteSurprise(item.id)}
+                            >
+                              <Trash2 size={13} /> Delete
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </motion.article>
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

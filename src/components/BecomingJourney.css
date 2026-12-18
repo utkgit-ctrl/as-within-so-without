@@ -1,0 +1,606 @@
+
+.becoming-section {
+  padding: 40px 0;
+  color: #69566b;
+}
+
+.becoming-heading {
+  max-width: 650px;
+  margin: 0 auto 30px;
+  text-align: center;
+}
+
+.becoming-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #bd8da8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.becoming-heading h2 {
+  margin: 10px 0;
+  color: #795f78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(27px, 4vw, 38px);
+  font-weight: 500;
+}
+
+.becoming-heading > p {
+  color: #a391a3;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.becoming-hero {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  overflow: hidden;
+  margin-bottom: 25px;
+  padding: 30px;
+  border: 1px solid #f0e1e9;
+  border-radius: 21px;
+  background: linear-gradient(115deg, #f9e6eb, #fff9f1 52%, #eee6f5);
+}
+
+.constellation-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f3dce9 0%, #f4e9f5 43%, transparent 70%);
+}
+
+.constellation-circle {
+  position: absolute;
+  border: 1px solid rgba(190, 147, 177, .4);
+  border-radius: 50%;
+}
+
+.circle-one {
+  width: 110px;
+  height: 110px;
+}
+
+.circle-two {
+  width: 155px;
+  height: 155px;
+  border-style: dashed;
+}
+
+.constellation-center {
+  color: #b58da9;
+  font-size: 42px;
+}
+
+.constellation-star {
+  position: absolute;
+  color: #bd91a9;
+}
+
+.cs-one { top: 22px; left: 85px; }
+.cs-two { top: 65px; right: 15px; }
+.cs-three { bottom: 30px; left: 32px; }
+.cs-four { bottom: 25px; right: 35px; }
+
+.becoming-hero-copy {
+  flex: 1;
+}
+
+.becoming-hero-copy > span {
+  color: #b184a3;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.becoming-hero-copy h3 {
+  max-width: 470px;
+  margin: 10px 0;
+  color: #795f78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(20px, 3vw, 30px);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.becoming-hero-copy > p {
+  max-width: 470px;
+  color: #92859b;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.becoming-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-top: 22px;
+}
+
+.becoming-stats div {
+  display: grid;
+  gap: 4px;
+}
+
+.becoming-stats strong {
+  color: #b184a3;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 29px;
+  font-weight: 600;
+}
+
+.becoming-stats span {
+  color: #a395aa;
+  font-size: 9px;
+}
+
+.milestone-form-card {
+  margin-bottom: 35px;
+  padding: 24px;
+  border: 1px solid #f0e2e9;
+  border-radius: 19px;
+  background: linear-gradient(145deg, #fffdfd, #fff8f6 60%, #faf4fb);
+  box-shadow: 0 8px 30px rgba(151, 112, 143, .055);
+}
+
+.becoming-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.becoming-card-heading h3,
+.timeline-heading h3 {
+  margin: 7px 0 0;
+  color: #795f78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.becoming-heading-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #b184a3;
+  background: linear-gradient(135deg, #f9e4eb, #eee5f5);
+}
+
+.milestone-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.milestone-form label {
+  margin-top: 5px;
+  color: #866f85;
+  font-size: 11px;
+}
+
+.milestone-form input,
+.milestone-form textarea,
+.milestone-form select,
+.milestone-edit-form input,
+.milestone-edit-form textarea,
+.milestone-edit-form select,
+.milestone-filters input,
+.milestone-filters select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #f0e1e8;
+  border-radius: 11px;
+  outline: none;
+  color: #69566b;
+  background: #fffafa;
+  font: inherit;
+  font-size: 12px;
+}
+
+.milestone-form textarea,
+.milestone-edit-form textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.milestone-form input:focus,
+.milestone-form textarea:focus,
+.milestone-form select:focus,
+.milestone-edit-form input:focus,
+.milestone-edit-form textarea:focus,
+.milestone-edit-form select:focus,
+.milestone-filters input:focus,
+.milestone-filters select:focus {
+  border-color: #d4a9c2;
+  box-shadow: 0 0 0 3px #f9eaf0;
+}
+
+.milestone-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.milestone-form-row > div {
+  display: grid;
+  gap: 9px;
+}
+
+.becoming-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: 8px;
+  margin-top: 7px;
+  padding: 12px 19px;
+  border: 0;
+  border-radius: 25px;
+  color: white;
+  background: linear-gradient(110deg, #d49bb5, #ae9acb);
+  cursor: pointer;
+  font-size: 11px;
+  transition: .2s ease;
+}
+
+.becoming-save-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px #caa8c044;
+}
+
+.becoming-save-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.timeline-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.timeline-count {
+  color: #b184a3;
+  font-size: 10px;
+}
+
+/* Search and filters */
+
+.milestone-filters {
+  display: grid;
+  gap: 11px;
+  margin-bottom: 25px;
+  padding: 16px;
+  border: 1px solid #f0e2e9;
+  border-radius: 15px;
+  background: linear-gradient(120deg, #fffafa, #faf5fb);
+}
+
+.milestone-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 12px;
+  border: 1px solid #f0e1e8;
+  border-radius: 11px;
+  color: #b184a3;
+  background: #fff;
+}
+
+.milestone-search input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.milestone-search input:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.milestone-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.milestone-filter-row select {
+  flex: 1;
+  min-width: 150px;
+}
+
+.milestone-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 13px;
+  border: 1px solid #ead8e5;
+  border-radius: 20px;
+  color: #a17c9c;
+  background: white;
+  cursor: pointer;
+  font-size: 10px;
+  transition: .2s ease;
+}
+
+.milestone-reset-btn:hover {
+  background: #f9eaf0;
+}
+
+.becoming-empty {
+  display: grid;
+  justify-items: center;
+  padding: 45px 20px;
+  border: 1px dashed #e9cedd;
+  border-radius: 19px;
+  background: linear-gradient(135deg, #fff9f8, #f8f2fb);
+  text-align: center;
+}
+
+.becoming-empty > div {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  color: #b184a3;
+  background: linear-gradient(135deg, #f9e5eb, #eee5f5);
+}
+
+.becoming-empty h3 {
+  margin: 15px 0 5px;
+  color: #795f78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.becoming-empty p {
+  max-width: 370px;
+  color: #a093a8;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.becoming-empty .becoming-save-btn {
+  justify-self: center;
+}
+
+.milestone-timeline {
+  position: relative;
+  padding-left: 25px;
+}
+
+.timeline-line {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 9px;
+  width: 1px;
+  background: linear-gradient(#d7a9c1, #e8dced, transparent);
+}
+
+.milestone-item {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.timeline-marker {
+  position: absolute;
+  top: 18px;
+  left: -25px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  color: #b184a3;
+  background: #f9e6ed;
+  box-shadow: 0 0 0 1px #ebd9e5;
+}
+
+.milestone-content {
+  padding: 18px;
+  border: 1px solid #f0e4e9;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #fffdfd, #fff8f7 65%, #fbf7fc);
+  box-shadow: 0 4px 15px rgba(151, 112, 143, .035);
+}
+
+.milestone-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.milestone-meta > span:first-child {
+  color: #b184a3;
+  font-size: 10px;
+}
+
+.milestone-category {
+  padding: 5px 9px;
+  border-radius: 20px;
+  color: #a27d99;
+  background: #f9eaf0;
+  font-size: 9px;
+}
+
+.milestone-content > h4 {
+  margin: 12px 0 7px;
+  color: #795f78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.milestone-content > p {
+  margin: 0;
+  color: #92859b;
+  font-size: 11px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.milestone-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #f2e8ed;
+}
+
+.milestone-bottom > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #b09bb8;
+  font-size: 9px;
+}
+
+.milestone-bottom > div {
+  display: flex;
+  gap: 7px;
+}
+
+.milestone-bottom button {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 0;
+  border-radius: 50%;
+  color: #a47f9d;
+  background: #f9eaf0;
+  cursor: pointer;
+}
+
+.milestone-bottom button:hover {
+  background: #f1dce7;
+}
+
+.milestone-edit-form {
+  display: grid;
+  gap: 10px;
+}
+
+.milestone-actions {
+  display: flex;
+  gap: 14px;
+}
+
+.milestone-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  color: #a17c9c;
+  background: transparent;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.becoming-footer {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 35px;
+  padding: 28px 20px;
+  border: 1px solid #f0e2e9;
+  border-radius: 19px;
+  color: #b184a3;
+  background: linear-gradient(115deg, #f9e7ed, #fff9f1, #eee6f5);
+  text-align: center;
+}
+
+.becoming-footer p {
+  max-width: 570px;
+  margin: 0;
+  color: #806e8b;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  line-height: 1.7;
+}
+
+.becoming-footer span {
+  color: #b49dbd;
+  font-size: 11px;
+}
+
+@media (max-width: 650px) {
+  .becoming-section {
+    padding: 25px 0;
+  }
+
+  .becoming-hero {
+    flex-direction: column;
+    gap: 15px;
+    padding: 22px;
+    text-align: center;
+  }
+
+  .constellation-art {
+    width: 160px;
+    height: 160px;
+  }
+
+  .becoming-stats {
+    justify-content: center;
+    gap: 22px;
+  }
+
+  .milestone-form-card {
+    padding: 18px;
+  }
+
+  .milestone-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .milestone-filter-row {
+    flex-direction: column;
+  }
+
+  .milestone-filter-row select {
+    width: 100%;
+  }
+
+  .milestone-reset-btn {
+    align-self: flex-start;
+  }
+
+  .milestone-content {
+    padding: 14px;
+  }
+
+  .milestone-bottom {
+    align-items: flex-start;
+  }
+}

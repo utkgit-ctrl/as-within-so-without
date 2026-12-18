@@ -1,0 +1,547 @@
+
+.home-sanctuary {
+  width: 100%;
+  padding: 20px 0 35px;
+  color: #705d70;
+}
+
+.sanctuary-welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 245px;
+  padding: 35px 45px;
+  overflow: hidden;
+  border: 1px solid #f0e0e9;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 85% 20%, #fff9ed 0, transparent 30%),
+    linear-gradient(115deg, #f9e7ed, #fff8f3 48%, #eee8f8);
+  box-shadow: 0 12px 35px rgba(151, 112, 143, .07);
+}
+
+.welcome-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 570px;
+}
+
+.sanctuary-eyebrow,
+.mini-card-heading,
+.sanctuary-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b184a3;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.sanctuary-welcome h1 {
+  margin: 17px 0 10px;
+  color: #755b75;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(39px, 5vw, 57px);
+  font-weight: 500;
+  line-height: .98;
+}
+
+.sanctuary-welcome h1 span {
+  color: #d29ab5;
+}
+
+.sanctuary-welcome .welcome-copy > p {
+  margin: 15px 0;
+  color: #a38da2;
+  font-size: 12px;
+}
+
+.welcome-message {
+  max-width: 390px;
+  color: #927e94;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.welcome-art {
+  position: absolute;
+  top: 50%;
+  right: 10%;
+  width: 220px;
+  height: 220px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+}
+
+.art-moon {
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  color: #fff9ed;
+  background: linear-gradient(145deg, #d9b3c8, #a99bc9);
+  box-shadow: 0 0 45px #d6b4d0aa, inset -12px -8px 20px #8f7ca044;
+  font-size: 79px;
+  line-height: 1;
+}
+
+.art-orbit {
+  position: absolute;
+  width: 185px;
+  height: 185px;
+  border: 1px solid #c8a7c2aa;
+  border-radius: 50%;
+  transform: rotate(-25deg) scaleY(.55);
+}
+
+.orbit-two {
+  width: 220px;
+  height: 220px;
+  transform: rotate(40deg) scaleY(.55);
+  border-color: #d8b8a599;
+}
+
+.art-star,
+.art-flower {
+  position: absolute;
+  color: #c4a16f;
+}
+
+.star-one {
+  top: 15px;
+  left: 45px;
+  font-size: 22px;
+}
+
+.star-two {
+  right: 15px;
+  top: 55px;
+  font-size: 17px;
+}
+
+.star-three {
+  bottom: 18px;
+  left: 25px;
+  font-size: 25px;
+}
+
+.art-flower {
+  bottom: 22px;
+  right: 25px;
+  color: #c68eac;
+  font-size: 28px;
+}
+
+.sanctuary-section-label {
+  margin: 29px 2px 14px;
+  color: #a987a4;
+}
+
+.section-label-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #ead6e1, transparent);
+}
+
+.sanctuary-top-grid {
+  display: grid;
+  grid-template-columns: .85fr 1.15fr;
+  gap: 18px;
+}
+
+.sanctuary-card {
+  position: relative;
+  min-width: 0;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid #efe2e9;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fffdfd, #fff8f6 60%, #faf5fc);
+  box-shadow: 0 8px 28px rgba(151, 112, 143, .055);
+}
+
+.mini-card-heading {
+  gap: 9px;
+  font-size: 9px;
+  letter-spacing: 1.35px;
+}
+
+.mini-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+
+.pink-icon {
+  color: #c48aa9;
+  background: #f9e8ef;
+}
+
+.lavender-icon {
+  color: #9b8ab9;
+  background: #f0ebf8;
+}
+
+.peach-icon {
+  color: #c08f84;
+  background: #fff0e9;
+}
+
+.gold-icon {
+  color: #ad9160;
+  background: #faf1df;
+}
+
+.sanctuary-card h2 {
+  margin: 16px 0 8px;
+  color: #795f78;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.affirmation-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+  background: linear-gradient(135deg, #f9e8ee, #fff9f2 70%, #f6effa);
+}
+
+.affirmation-quote {
+  margin: 8px 0 17px;
+  color: #806982;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 21px;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.card-footnote {
+  margin-top: auto;
+  color: #b18da8;
+  font-size: 10px;
+}
+
+.card-description {
+  margin: 5px 0 15px;
+  color: #a18fa2;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.mood-card {
+  min-height: 200px;
+}
+
+.mood-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.mood-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #f0e5eb;
+  border-radius: 20px;
+  color: #927d94;
+  background: #fffafa;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.mood-option span {
+  font-size: 14px;
+}
+
+.mood-option small {
+  font-size: 10px;
+}
+
+.mood-option:hover,
+.mood-option.mood-selected {
+  border-color: #d8aec4;
+  color: #795f78;
+  background: #f9eaf0;
+  transform: translateY(-2px);
+}
+
+.mood-feedback {
+  display: block;
+  margin-top: 14px;
+  color: #b18da8;
+  font-size: 10px;
+}
+
+.sanctuary-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.journal-card textarea {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  margin-top: 12px;
+  padding: 13px;
+  box-sizing: border-box;
+  resize: vertical;
+  border: 1px solid #f0e3e9;
+  border-radius: 12px;
+  outline: none;
+  color: #705d70;
+  background: #fffafa;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.journal-card textarea:focus {
+  border-color: #d4a9c2;
+  box-shadow: 0 0 0 3px #f9eaf0;
+}
+
+.journal-card textarea::placeholder {
+  color: #bbaaba;
+}
+
+.sanctuary-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px;
+  border: 0;
+  border-radius: 25px;
+  color: white;
+  background: linear-gradient(110deg, #d49bb5, #aa9bc8);
+  cursor: pointer;
+  font-size: 11px;
+  transition: .2s ease;
+}
+
+.sanctuary-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px #caa8c044;
+}
+
+.sanctuary-action-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.sanctuary-side-stack {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 18px;
+}
+
+.vision-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  background: linear-gradient(120deg, #f0eafa, #fff8f3);
+}
+
+.vision-card h2 {
+  max-width: 250px;
+}
+
+.vision-card > p,
+.music-card p {
+  max-width: 280px;
+  color: #9c8ba0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  color: #a47e9e;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.vision-decoration {
+  position: absolute;
+  right: 20px;
+  bottom: 12px;
+  color: #c5a7c5;
+  font-size: 70px;
+  opacity: .55;
+}
+
+.music-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(120deg, #fff7ec, #f8eaf1);
+}
+
+.music-card h2 {
+  margin-bottom: 4px;
+}
+
+.music-card p {
+  margin: 0;
+}
+
+.music-play-btn {
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(135deg, #d1a5b7, #a99ac9);
+  box-shadow: 0 5px 14px #b99ab944;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.music-play-btn:hover {
+  transform: scale(1.06);
+}
+
+.music-play-btn.playing {
+  background: linear-gradient(135deg, #b38ca9, #8e83b7);
+}
+
+.sound-waves {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 17px;
+}
+
+.sound-waves i {
+  display: block;
+  width: 3px;
+  height: 5px;
+  border-radius: 5px;
+  background: #c6a2b7;
+}
+
+.sound-waves.waves-active i {
+  animation: gentle-wave .7s ease-in-out infinite alternate;
+}
+
+.sound-waves i:nth-child(2n) {
+  animation-delay: .2s;
+}
+
+.sound-waves i:nth-child(3n) {
+  animation-delay: .4s;
+}
+
+@keyframes gentle-wave {
+  from { height: 4px; }
+  to { height: 16px; }
+}
+
+.music-caption {
+  width: 100%;
+  color: #a38ea0;
+  text-align: center;
+  font-size: 9px;
+}
+
+.sanctuary-closing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 27px;
+  color: #ae91a9;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+}
+
+@media (max-width: 850px) {
+  .welcome-art {
+    right: 3%;
+    opacity: .65;
+  }
+
+  .sanctuary-top-grid,
+  .sanctuary-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sanctuary-side-stack {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-sanctuary {
+    padding-top: 12px;
+  }
+
+  .sanctuary-welcome {
+    min-height: 230px;
+    padding: 28px 23px;
+  }
+
+  .welcome-art {
+    right: -70px;
+    opacity: .28;
+  }
+
+  .sanctuary-welcome h1 {
+    font-size: 43px;
+  }
+
+  .welcome-message {
+    max-width: 260px;
+    font-size: 15px;
+  }
+
+  .sanctuary-side-stack {
+    grid-template-columns: 1fr;
+  }
+
+  .sanctuary-card {
+    padding: 19px;
+  }
+
+  .mood-options {
+    gap: 7px;
+  }
+
+  .mood-option {
+    padding: 7px 9px;
+  }
+
+  .sanctuary-closing {
+    font-size: 14px;
+  }
+}
