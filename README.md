@@ -1,115 +1,166 @@
 # As Within, So Without
 
-*A little space to pause, reflect, dream, and become.*
+## Project Overview
 
-## About the Project
+As Within, So Without is a web-based personal growth application developed using React, TypeScript and Supabase. The application provides a single platform where users can maintain gratitude entries, visualize their goals, save meaningful memories, record personal reflections and track their progress over time.
 
-As Within, So Without is a personal self-growth and manifestation website built around the idea that the way we feel, think, and grow internally shapes the world we create around us.
+The project is designed around five main sections: The Present, The Dream World, The Memory Garden, The Inner World and The Becoming Journey. Each section provides a different functionality while maintaining a common interface and navigation system.
 
-The project brings together different parts of a personal growth journey — gratitude, visualization, memories, self-reflection, and everyday progress — in one place.
-
-Rather than being another productivity or task-management application, it is designed to feel like a personal space: somewhere to slow down, check in with yourself, write things down, revisit your dreams, and appreciate how far you have come.
-
-The interface follows a soft, dreamy aesthetic with blush pink, lavender, white, and subtle golden accents.
+The application uses Supabase for user authentication, database management and image storage. User-generated records are associated with authenticated user accounts, allowing users to access their saved information across sessions and devices.
 
 ## Features
 
 ### 1. Home Dashboard
-The starting point of the website, designed to give a quick overview of your day.
 
-- Daily affirmations that change according to the day.
-- Mood tracker to record how you're feeling.
-- Personal journal for everyday thoughts and reflections.
-- Quick navigation to the different sections of the website.
-- Shortcut to the Dream World.
+The home dashboard acts as the main entry point of the application.
+
+- Displays a personalized welcome message.
+- Shows a daily affirmation.
+- Provides a daily mood tracker.
+- Includes a personal journal for recording thoughts.
+- Provides navigation to the different sections of the application.
+- Includes a background music player.
 
 ### 2. The Present
-A dedicated space for practising gratitude and appreciating the little things in everyday life.
+
+This section focuses on gratitude journaling.
+
+- Users can add gratitude entries.
+- Saved entries can be viewed and managed.
+- Entries are stored in the database and associated with the logged-in user.
 
 ### 3. The Dream World
-A space for exploring dreams, aspirations, and the things you wish to work towards.
+
+The Dream World functions as a digital vision board where users can organize their aspirations.
+
+- Create dream cards with titles and descriptions.
+- Assign categories to different dreams.
+- Upload images from a local device.
+- Edit and delete existing dream cards.
+- Search dreams using keywords.
+- Filter dreams by category.
+- Sort dreams by creation date or alphabetically.
+
+Images are uploaded to Supabase Storage, while their corresponding storage paths are maintained in the database.
 
 ### 4. The Memory Garden
-A space dedicated to meaningful memories and moments worth revisiting.
+
+This section allows users to maintain a collection of meaningful memories.
+
+- Add memories with titles and descriptions.
+- Organize memories using categories.
+- Edit and delete saved memories.
+- Retrieve previously stored memories.
 
 ### 5. The Inner World
-A space for self-reflection, thoughts, and getting to know yourself better.
+
+The Inner World provides functionality for personal reflection and self-awareness.
+
+- Record and track moods.
+- Maintain personal journal entries.
+- Write letters to the future self.
+- Save favourite affirmations.
 
 ### 6. The Becoming Journey
-A space centred around personal growth and the journey of becoming the person you want to be.
 
-### 7. Background Music
-A calming instrumental track that can be played or paused while exploring the website. The music player is part of the main application layout, so it remains available when navigating between pages.
+This section allows users to document their personal development.
 
-## Tech Stack
+- Add milestones and progress entries.
+- Organize entries by category.
+- Edit and delete existing entries.
+- Retrieve previously recorded milestones.
 
-The project uses React and TypeScript for the frontend, with Vite for development and build tooling.
+## Technology Stack
 
-| Technology | How it is used |
+The application uses the following technologies:
+
+| Technology | Usage |
 |---|---|
-| React.js | Builds the website using reusable components and manages the different pages and interactive sections. |
-| TypeScript | Adds static typing to JavaScript, making component props, state, and application logic easier to maintain. |
-| Vite | Provides the development server, fast refresh during development, and production build process. |
-| CSS | Handles the visual design, layouts, colours, gradients, responsive styling, and animations. |
-| Framer Motion | Adds smooth page transitions and interactive animations. |
-| Lucide React | Provides consistent icons for navigation and interface elements. |
-| localStorage | Stores selected browser-side information, such as daily mood and journal entries, so it remains available after refreshing the page. |
-| HTML Audio | Plays the background instrumental track and provides audio playback controls. |
+| React.js | Building the user interface using reusable components. |
+| TypeScript | Adding static typing to components, application logic and data structures. |
+| Vite | Frontend development server and production build tool. |
+| HTML5 | Structuring application content. |
+| CSS3 | Styling, responsive layouts, gradients and page-specific designs. |
+| Framer Motion | Animations and page transitions. |
+| Lucide React | Icons used throughout the interface. |
+| Supabase | Backend services, authentication, database and file storage. |
+| PostgreSQL | Relational database for storing application data. |
+| Supabase Auth | User registration, login and session management. |
+| Supabase Storage | Storing uploaded Dream World images. |
+| localStorage | Maintaining selected browser-side data and fallback copies. |
+| Git | Version control. |
+| GitHub | Source-code hosting and repository management. |
 
-### A closer look at the technologies
+## Application Architecture
 
-**React.js — Building the interface**
+The application follows a component-based frontend architecture.
 
-React is the main frontend library used to build the application. The website is divided into smaller, reusable components rather than being written as one large file.
+React manages the user interface, while individual components handle the functionality of different sections. The main application component manages authentication state, navigation and the overall application layout.
 
-Each section of the website is organised as an individual component. React state is used to handle interactions such as changing pages, opening the mobile navigation, and updating dashboard information.
+Supabase acts as the backend service and provides three main functionalities:
 
-**TypeScript — Keeping the code structured**
+**1. Authentication**
 
-TypeScript is used alongside React to make the code more predictable and easier to maintain.
+Supabase Auth manages user registration, email verification, login and authentication sessions. The application checks the current session before displaying the main dashboard.
 
-It helps define component props, such as the navigation callback passed to the Home Dashboard, and provides type checking while developing the application.
+**2. Database**
 
-**Vite — Development and build tooling**
+PostgreSQL stores user-generated information such as journal entries, moods, gratitude records, dreams, memories and milestones.
 
-Vite is used to run the project locally during development. It provides a fast development server and updates the browser when code changes.
+Each user-owned record is associated with a user ID. Row Level Security policies are configured to restrict access to records based on the authenticated user's ID.
 
-It is also responsible for creating the optimised production build of the application.
+**3. Storage**
 
-**CSS — Styling and responsiveness**
+Supabase Storage handles image uploads for the Dream World. Images are stored in a private storage bucket, and their storage paths are saved in the corresponding database records. Signed URLs are generated when images need to be displayed.
 
-CSS is used to create the overall visual identity of the website.
+### Application Data Flow
 
-It handles the colour palette, typography, spacing, gradients, navigation layout, component styling, and responsive behaviour across desktop and mobile screens.
+The general flow of the application is:
 
-**Framer Motion — Animations and transitions**
+1. A user opens the application.
+2. Supabase checks the authentication session.
+3. If the user is authenticated, the main application interface is displayed.
+4. The selected React component retrieves the relevant data from Supabase.
+5. When a user creates, edits or deletes an entry, the corresponding database operation is performed.
+6. The interface updates to reflect the latest data.
+7. Selected browser-side data is maintained using localStorage as a fallback.
 
-Framer Motion is used to make navigation and page changes feel smoother.
+## Database Design
 
-It helps animate page transitions and adds movement to selected interface elements without having to manually implement every animation using CSS.
+The application uses PostgreSQL tables managed through Supabase.
 
-**Lucide React — Icons**
+The main tables include:
 
-Lucide React provides the icons used throughout the interface, including navigation icons and controls.
+| Table | Purpose |
+|---|---|
+| `profiles` | Stores user profile information associated with authentication accounts. |
+| `journal_entries` | Stores personal journal entries. |
+| `mood_entries` | Stores daily mood records. |
+| `gratitude_entries` | Stores gratitude journal entries. |
+| `dreams` | Stores vision-board entries, descriptions, categories and image paths. |
+| `memories` | Stores personal memories. |
+| `journey_entries` | Stores personal milestones and progress records. |
+| `inner_mood_entries` | Stores mood records for the Inner World section. |
+| `future_letters` | Stores letters written to the future self. |
+| `favorite_affirmations` | Stores affirmations saved by users. |
 
-**localStorage — Browser-side data persistence**
+User-specific tables contain a `user_id` field that associates records with the corresponding authenticated account.
 
-The application currently uses the browser's localStorage to retain certain user entries.
+Row Level Security (RLS) policies are enabled on the relevant tables. These policies use the authenticated user's ID to control which records can be accessed or modified.
 
-For example:
-- The daily mood is stored using `as-within-daily-mood`.
-- Journal content is stored using `as-within-daily-journal`.
-- The background music preference is stored using `as-within-music-preference`.
+## Authentication and Security
 
-This means the information can remain available when the page is refreshed in the same browser. It is currently stored locally and is not synced across devices or backed by a server.
+Supabase Authentication is used to manage user accounts and sessions.
 
-**HTML Audio — Background music**
+The application uses a Supabase publishable key for frontend initialization. Access to database records is controlled through Row Level Security policies rather than relying on frontend restrictions alone.
 
-The HTML audio element is used to play the instrumental track. The player is placed at the application level rather than inside an individual page, allowing playback to continue while navigating between sections.
+The Dream World uses a private Supabase Storage bucket. Storage policies restrict access to objects stored within the authenticated user's folder.
+
+Environment variables are used to configure the Supabase connection. Sensitive credentials, such as service-role keys and database passwords, should never be included in frontend code or committed to the repository.
 
 ## Project Structure
 
-The project follows a component-based structure.
+The project is organized into reusable React components, shared configuration and styling files.
 
 ```text
 as-within-so-without/
@@ -119,17 +170,30 @@ as-within-so-without/
 │
 ├── src/
 │   ├── components/
+│   │   ├── AuthScreen.tsx
+│   │   ├── AuthScreen.css
 │   │   ├── HomeDashboard.tsx
+│   │   ├── HomeDashboard.css
 │   │   ├── GratitudeSection.tsx
+│   │   ├── GratitudeSection.css
 │   │   ├── DreamWorld.tsx
+│   │   ├── DreamWorld.css
 │   │   ├── UniverseSurprises.tsx
+│   │   ├── UniverseSurprises.css
 │   │   ├── InnerWorld.tsx
-│   │   └── BecomingJourney.tsx
+│   │   ├── InnerWorld.css
+│   │   ├── BecomingJourney.tsx
+│   │   └── BecomingJourney.css
+│   │
+│   ├── lib/
+│   │   └── supabase.ts
 │   │
 │   ├── App.tsx
 │   ├── AppPages.css
 │   └── main.tsx
 │
+├── .env
+├── .gitignore
 ├── index.html
 ├── package.json
 ├── package-lock.json
@@ -137,32 +201,29 @@ as-within-so-without/
 └── vite.config.ts
 ```
 
-### Understanding the structure
+### Important Files
 
-- `App.tsx` — Main application component. Handles navigation, page rendering, mobile menu behaviour, and the global music player.
-- `HomeDashboard.tsx` — Contains the dashboard, daily affirmation, mood tracker, and journal.
-- `GratitudeSection.tsx` — Handles the Present section.
-- `DreamWorld.tsx` — Handles the Dream World section.
-- `UniverseSurprises.tsx` — Handles the Memory Garden section.
-- `InnerWorld.tsx` — Handles the Inner World section.
-- `BecomingJourney.tsx` — Handles the Becoming Journey section.
-- `AppPages.css` — Contains the main application layout and shared styling.
-- `public/` — Holds static assets such as the background music file.
-- `package.json` — Contains project metadata, dependencies, and scripts.
+- `App.tsx`: Handles application-level navigation, authentication state, page rendering and the global music player.
+- `AuthScreen.tsx`: Implements the authentication interface.
+- `HomeDashboard.tsx`: Handles the home dashboard, daily mood tracking and journal functionality.
+- `GratitudeSection.tsx`: Implements gratitude entry management.
+- `DreamWorld.tsx`: Handles vision-board functionality and image uploads.
+- `UniverseSurprises.tsx`: Implements memory management.
+- `InnerWorld.tsx`: Handles personal reflection, mood records, future letters and favourite affirmations.
+- `BecomingJourney.tsx`: Implements milestone and progress tracking.
+- `supabase.ts`: Initializes the Supabase client.
+- `AppPages.css`: Contains the shared application layout and navigation styling.
 
-Individual components also have their own CSS files for section-specific styling.
+## Installation and Setup
 
-## Getting Started
-
-To run the project locally, follow these steps.
+Follow these steps to run the application locally.
 
 ### Prerequisites
-
-Make sure you have the following installed:
 
 - Node.js
 - npm
 - Git
+- A Supabase account
 
 ### 1. Clone the repository
 
@@ -170,7 +231,7 @@ Make sure you have the following installed:
 git clone https://github.com/utkgit-ctrl/as-within-so-without.git
 ```
 
-### 2. Move into the project directory
+### 2. Navigate to the project directory
 
 ```bash
 cd as-within-so-without
@@ -182,45 +243,61 @@ cd as-within-so-without
 npm install
 ```
 
-### 4. Start the development server
+### 4. Configure environment variables
+
+Create a `.env` file in the root directory of the project.
+
+Add the following variables:
+
+```env
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+```
+
+Replace the placeholder values with the credentials from your Supabase project.
+
+### 5. Configure Supabase
+
+The application requires a Supabase project with the following configuration:
+
+- Required PostgreSQL tables and columns.
+- Row Level Security policies.
+- Email authentication enabled.
+- A private Storage bucket named `dream-images`.
+- Appropriate Storage access policies.
+
+### 6. Start the development server
 
 ```bash
 npm run dev
 ```
 
-Open the local URL displayed in your terminal to access the website.
+Vite starts the local development server. Open the URL displayed in the terminal to access the application.
 
-### 5. Create a production build
+### 7. Create a production build
 
 ```bash
 npm run build
 ```
 
-This generates the production-ready files in the `dist/` directory.
+The production-ready files are generated in the `dist` directory.
 
-## Current Implementation
+## Current Implementation and Future Scope
 
-The current version is a frontend-focused application.
+The current implementation includes the main application sections, authentication, database integration, user-specific data access and Dream World image storage.
 
-- Navigation between the different sections is handled within the React application.
-- Mood and journal entries are stored using browser localStorage.
-- Background music is served as a static file from the public directory.
-- No backend server, external database, or user authentication is currently implemented.
+Future improvements may include:
 
-## Future Improvements
+- More detailed mood and journaling analytics.
+- Data export and backup functionality.
+- Additional personalization options.
+- Improved accessibility and performance.
+- Additional visualization and progress-tracking features.
 
-Some areas that can be explored as the project develops:
+## Repository
 
-- Cloud-based storage and synchronisation across devices.
-- User accounts and personalised profiles.
-- More interactive vision-board functionality.
-- Improved memory organisation and journaling features.
-- Additional ways to track personal growth over time.
+GitHub: https://github.com/utkgit-ctrl/as-within-so-without
 
-## The Thought Behind It
+## Author
 
-This project started with a simple thought: becoming the person you want to be is not just about the goals you achieve. It is also about the little things you do every day, the thoughts you nurture, the memories you hold on to, and the relationship you build with yourself.
-
-**As Within, So Without.**
-
-*Still growing, just like the person building it.*
+Developed as a personal project to explore modern frontend development, TypeScript, backend integration, authentication, relational database management and cloud storage using React and Supabase.
